@@ -2,6 +2,7 @@ import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonThumbnail, IonLabel } from '@ionic/angular';
 import { LibrosService } from '../tab2/libros.service';
+import { ContextRulesService } from '../contexto/context-rules.service';   // ← AGREGAR
 
 @Component({
   selector: 'app-user-biblioteca',
@@ -13,10 +14,15 @@ import { LibrosService } from '../tab2/libros.service';
 export class UserBibliotecaPage {
   libros: any[] = [];
 
-  constructor(private librosService: LibrosService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private librosService: LibrosService,
+    private cdr: ChangeDetectorRef,
+    public ctxRules: ContextRulesService   // ← AGREGAR
+  ) {}
 
   ionViewWillEnter() {
     this.cargarLibros();
+    this.ctxRules.iniciar();   // ← AGREGAR: evalúa V1 (GPS), V2 (red) y V3 (sesión)
   }
 
   async cargarLibros() {

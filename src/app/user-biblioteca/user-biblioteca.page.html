@@ -5,6 +5,25 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+
+    <!-- ── Contexto: modo, avisos y botón de descarga gobernado por R1/R3 ── -->
+  <ng-container *ngIf="ctxRules.decisiones$ | async as d">
+    <p class="contexto-modo">Modo: <strong>{{ d.modo }}</strong></p>
+
+    <!-- R3: aviso de WiFi cuando está en la sede sin Internet -->
+    <div class="aviso-wifi" *ngIf="d.avisoWifiSala">
+      Estás en la biblioteca: conéctate al WiFi de la sede para descargar libros.
+    </div>
+
+    <!-- Mensajes que explican cada bloqueo -->
+    <div class="contexto-aviso" *ngFor="let m of d.mensajes">{{ m }}</div>
+
+    <!-- R1: botón de descarga habilitado solo con sede + Internet + sesión -->
+    <ion-button [disabled]="!d.permitirDescarga">
+      Descargar para lectura offline
+    </ion-button>
+  </ng-container>
+  
   <ion-list>
     <ion-item *ngFor="let l of libros">
       <ion-thumbnail slot="start">

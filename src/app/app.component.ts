@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonApp, IonRouterOutlet } from '@ionic/angular';
+import { IonApp, IonRouterOutlet, ToastController } from '@ionic/angular';
 import axios from 'axios';
 import { Preferences } from '@capacitor/preferences';
 import { AuthService } from './services/auth.service';
@@ -16,6 +16,7 @@ import { buildApiUrl } from './api-config';
 export class AppComponent implements OnInit {
   private router = inject(Router);
   private authService = inject(AuthService);
+  private toastController = inject(ToastController);
 
   constructor() {
     axios.defaults.baseURL = buildApiUrl(null);
@@ -42,22 +43,51 @@ export class AppComponent implements OnInit {
       return config;
     });
 
-    // 2. RF-AUT-06: si el servidor responde 401 (token inválido/expirado),
-    //    limpiamos sesión y redirigimos al login. (Esto ya existía pero
-    //    ahora también limpia el SecureStorage vía AuthService.)
+    // 2. RF-AUT-06: manejo diferenciado de 401 y 403.
     axios.interceptors.response.use(
       (response) => response,
       async (error) => {
         const url: string = error?.config?.url ?? '';
         const esExterna = /^https?:\/\//i.test(url);
-        const esLogin = url.includes('login.php');
-        const esLogout = url.includes('logout.php');
-        if (error?.response?.status === 401 && !esExterna && !esLogin && !esLogout) {
+
+        // Endpoints públicos o de auth que NO disparan cierre de sesión:
+        const esPublico =
+          url.includes('login.php') ||
+          url.includes('register.php') ||
+          url.includes('forgot_password.php') ||
+          url.includes('reset_password.php') ||
+          url.includes('logout.php');
+
+        const status = error?.response?.status;
+
+        // ---- 401: sesión expirada o token inválido ----
+        // Limpia sesión + caché, muestra toast y redirige a /login.
+        if (status === 401 && !esExterna && !esPublico) {
           await this.authService.cerrarSesion();
+          await this.presentToast('Tu sesión expiró');
           this.router.navigateByUrl('/login');
         }
+
+        // ---- 403: acción prohibida (rol insuficiente o cuenta desactivada) ----
+        // NO cierra sesión. Solo muestra un toast.
+        // El usuario sigue logueado; se le niega esta acción concreta.
+        else if (status === 403 && !esExterna && !esPublico) {
+          const msg = error?.response?.data?.message || 'No tienes permiso para esta acción';
+          await this.presentToast(msg);
+        }
+
         return Promise.reject(error);
       }
     );
+  }
+
+  private async presentToast(message: string): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2500,
+      position: 'bottom',
+      color: 'danger',
+    });
+    await toast.present();
   }
 }

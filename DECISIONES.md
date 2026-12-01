@@ -305,3 +305,25 @@ AC	Cómo se cumple
 Un token revocado responde 401	auth_middleware.php revisa revoked_at IS NULL. Si está revocado → 401 con "Token revocado. Inicia sesión de nuevo.".
 Un token caducado responde 401	auth_middleware.php revisa expires_at > NOW(). Si no → 401 con "Tu sesión expiró".
 A partir del contenido de auth_tokens no puede reconstruirse ningún token válido	auth_tokens.token_hash contiene SHA-256(token). SHA-256 es unilateral: no se puede invertir para obtener el token original.
+
+RF-AUT-07 — Roles: admin no puede auto-borrarse ni quitarse el rol
+D-AUT-07.1 — Auto-borrado bloqueado en DELETE
+Un admin no puede eliminarse a sí mismo desde usuarios_api.php.Esto evita que se quede la app sin ningún admin si se equivocahaciendo clic. El bloqueo se basa en comparar el id de la URL con$adminActualId (sacado del token validado, no del body).
+
+D-AUT-07.2 — Auto-degradación bloqueada en PATCH
+Un admin no puede cambiar su propio role a user. Sí puedecambiar cualquier otro campo suyo (email, display_name, password,is_active). El bloqueo aplica únicamente cuando se envía rolecon valor distinto a admin Y el id coincide con el del token.
+
+D-AUT-07.3 — Último admin activo siempre protegido
+Tanto en PATCH (cambiar role a user o is_active a 0)como en DELETE, si el usuario objetivo es admin y la base tiene<= 1 admin activo, se rechaza con 422. Esto evita el escenariocatastrófico de "0 admins en la app" que requeriría intervenciónmanual en la base de datos.
+
+D-AUT-07.4 — Primer admin por seed (RF-AUT-07 cumple)
+El primer admin se crea con crear_usuario.php (seed), nuncadesde la UI pública. El register.php siempre asigna role = 'user' ignorando cualquier role que envíe el cliente (yaimplementado en RF-AUT-01). Por lo tanto, RF-AUT-07 quedacompletamente cubierto.
+
+Cambios por archivo (RF-AUT-07)
+Archivo	Estado
+usuarios_api.php	reemplazado (añade validaciones en DELETE y PATCH, is_active en GET)
+AC verificados
+AC	Cómo se cumple
+Un admin no puede borrarse a sí mismo	DELETE con id === $adminActualId → 422
+Un admin no puede quitarse el rol	PATCH con id === $adminActualId y role != 'admin' → 422
+Siempre debe quedar al menos un admin activo	PATCH y DELETE cuentan admins activos; si <= 1 y el objetivo es admin → 422
