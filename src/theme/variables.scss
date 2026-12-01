@@ -1,2 +1,75 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+/**
+ * Mi Lector · Tokens de diseño (inspirado en StoryGraph)
+ * Se carga DESPUÉS de global.scss (así lo define angular.json),
+ * por eso estos valores ganan sobre los de Ionic.
+ */
+
+:root {
+  /* ── Paleta propia ─────────────────────────────── */
+  --sg-bg: #f5f6f8;
+  --sg-surface: #ffffff;
+  --sg-surface-2: #eef1f4;
+  --sg-border: #e3e7ec;
+
+  --sg-text: #1b2430;
+  --sg-muted: #667085;
+  --sg-faint: #98a2b3;
+
+  --sg-primary: #1f6f78;
+  --sg-primary-soft: #e3f1f2;
+  --sg-on-primary: #ffffff;
+
+  --sg-reading: #e09f3e; /* Leyendo  */
+  --sg-read: #3a9d6e;    /* Leído    */
+  --sg-want: #5b7fd6;    /* Por leer */
+  --sg-danger: #d64545;
+
+  --sg-radius: 16px;
+  --sg-radius-sm: 10px;
+  --sg-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 14px rgba(16, 24, 40, 0.06);
+
+  /* ── Mapeo a Ionic ─────────────────────────────── */
+  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ion-text-color: var(--sg-text);
+
+  --ion-color-primary: #1f6f78;
+  --ion-color-primary-rgb: 31, 111, 120;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1b6169;
+  --ion-color-primary-tint: #35808a;
+
+  --ion-color-success: #3a9d6e;
+  --ion-color-success-rgb: 58, 157, 110;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #338a61;
+  --ion-color-success-tint: #4ea77d;
+}
+
+/* Modo oscuro (sigue al sistema, igual que dark.system.css) */
+@media (prefers-color-scheme: dark) {
+  :root:root {
+    --sg-bg: #12171f;
+    --sg-surface: #1b222c;
+    --sg-surface-2: #242d39;
+    --sg-border: #2d3745;
+
+    --sg-text: #e8ecf1;
+    --sg-muted: #9aa6b5;
+    --sg-faint: #6b7787;
+
+    --sg-primary: #4fb3bf;
+    --sg-primary-soft: rgba(79, 179, 191, 0.16);
+    --sg-on-primary: #0b1a1d;
+
+    --sg-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
+
+    --ion-color-primary: #4fb3bf;
+    --ion-color-primary-rgb: 79, 179, 191;
+    --ion-color-primary-contrast: #0b1a1d;
+    --ion-color-primary-contrast-rgb: 11, 26, 29;
+    --ion-color-primary-shade: #46a0ab;
+    --ion-color-primary-tint: #61bcc8;
+  }
+}

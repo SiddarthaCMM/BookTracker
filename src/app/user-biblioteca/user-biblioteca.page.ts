@@ -2,7 +2,7 @@ import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonThumbnail, IonLabel } from '@ionic/angular';
 import { LibrosService } from '../tab2/libros.service';
-import { ContextRulesService } from '../contexto/context-rules.service';   // ← AGREGAR
+import { ContextRulesService } from '../contexto/context-rules.service';
 
 @Component({
   selector: 'app-user-biblioteca',
@@ -14,15 +14,28 @@ import { ContextRulesService } from '../contexto/context-rules.service';   // �
 export class UserBibliotecaPage {
   libros: any[] = [];
 
+  // Filtro de estantería: 'Todos' | 'Leyendo' | 'Pendiente' | 'Leído'
+  filtro = 'Todos';
+
   constructor(
     private librosService: LibrosService,
     private cdr: ChangeDetectorRef,
-    public ctxRules: ContextRulesService   // ← AGREGAR
+    public ctxRules: ContextRulesService
   ) {}
+
+  get librosFiltrados(): any[] {
+    return this.filtro === 'Todos'
+      ? this.libros
+      : this.libros.filter((l) => l.estado === this.filtro);
+  }
+
+  contar(estado: string): number {
+    return this.libros.filter((l) => l.estado === estado).length;
+  }
 
   ionViewWillEnter() {
     this.cargarLibros();
-    this.ctxRules.iniciar();   // ← AGREGAR: evalúa V1 (GPS), V2 (red) y V3 (sesión)
+    this.ctxRules.iniciar();   // evalúa V1 (GPS), V2 (red) y V3 (sesión)
   }
 
   async cargarLibros() {

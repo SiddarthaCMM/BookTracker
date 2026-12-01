@@ -1,120 +1,162 @@
-ion-content { --background: #f4f5f8; }
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 22px 16px 32px;
+}
+
+.search {
+  --box-shadow: none;
+  margin: 18px -8px 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+}
 
 .loading-container {
-  display: flex; 
-  justify-content: center; 
+  display: flex;
+  justify-content: center;
   padding: 40px;
 }
 
-.book-list { margin-top: 10px; }
+/* ── Estado inicial ── */
+.hint {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--sg-muted);
 
-/* Tarjeta principal */
+  p {
+    margin: 12px 0 0;
+    font-size: 14px;
+  }
+}
+
+.hint-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--sg-primary-soft);
+  color: var(--sg-primary);
+  font-size: 28px;
+}
+
+/* ── Tarjeta de libro ── */
+.book-list {
+  margin-top: 12px;
+}
+
 .book-card {
   display: flex;
-  align-items: center;
-  background: white;
-  padding: 12px;
-  border-radius: 12px;
+  gap: 14px;
+  padding: 14px;
   margin-bottom: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-  border: 1px solid #f1f1f1;
+  background: var(--sg-surface);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--sg-radius);
+  box-shadow: var(--sg-shadow);
 }
 
-/* Portada */
-.book-cover {
-  width: 45px;
-  height: 68px;
-  object-fit: cover;
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  flex-shrink: 0; /* Evita que la imagen se encoja */
-}
-
-.placeholder-icon { 
-  font-size: 45px; 
-  color: #ccc; 
+.cover-wrap {
   flex-shrink: 0;
+  width: 72px;
+  height: 108px;
 }
 
-/* Información del libro */
-.book-info {
+.book-cover,
+.cover-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+
+.book-cover {
+  object-fit: cover;
+  box-shadow: 0 3px 8px rgba(16, 24, 40, 0.25);
+}
+
+.cover-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sg-surface-2);
+  color: var(--sg-faint);
+  font-size: 30px;
+}
+
+.book-body {
   flex: 1;
-  margin-left: 15px;
-  overflow: hidden; /* Importante para truncar el texto */
-  
+  min-width: 0;
+
   h3 {
-    margin: 0 0 4px 0;
-    font-size: 15px;
-    color: #2c3e50;
-    font-weight: 600;
-    
-    /* Truncar título a 1 línea */
+    margin: 0 0 2px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--sg-text);
+
+    /* máximo 2 líneas */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .author {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--sg-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  
-  p {
-    margin: 0;
-    font-size: 13px;
-    color: #7f8c8d;
-    
-    /* Truncar autor a 1 línea */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  .pages {
-    color: #bdc3c7;
-    font-size: 11px;
-    margin-top: 2px;
   }
 }
 
-/* Botones de acción */
 .book-actions {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  margin-left: 10px;
-  gap: 4px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+
+  ion-button {
+    margin: 0;
+    height: 34px;
+    font-size: 13px;
+    --padding-start: 12px;
+    --padding-end: 14px;
+  }
 }
 
-/* Hacer que los botones ocupen menos espacio */
-.book-actions ion-button {
-  --padding-top: 5px;
-  --padding-bottom: 5px;
-  --padding-start: 5px;
-  --padding-end: 5px;
-  font-size: 11px;
-  height: 28px;
-}
-
-/* Estilos del Modal (si lo conservaste) */
+/* ── Modal ── */
 .modal-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100%;
   text-align: center;
 }
 
 .modal-icon {
-  font-size: 80px;
-  color: #455a64;
-  margin-bottom: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  margin: 40px 0 20px;
+  border-radius: 50%;
+  background: var(--sg-primary-soft);
+  color: var(--sg-primary);
+  font-size: 40px;
 }
 
 .modal-title {
+  margin: 0 0 8px;
   font-size: 22px;
-  color: #333;
-  margin-bottom: 10px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sg-text);
 }
 
 .modal-text {
-  color: #666;
-  margin-bottom: 30px;
-  padding: 0 20px;
+  margin: 0 0 28px;
+  padding: 0 12px;
+  color: var(--sg-muted);
 }

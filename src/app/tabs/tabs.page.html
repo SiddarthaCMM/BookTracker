@@ -1,12 +1,16 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar color="primary">
-    <ion-title>Menú Principal</ion-title>
+  <ion-toolbar>
+    <div slot="start" class="brand">
+      <span class="brand-mark"><i></i><i></i><i></i></span>
+      <span>Mi Lector</span>
+      <span class="role-pill">Admin</span>
+    </div>
     <ion-buttons slot="end">
       <!-- Indicador Visual Offline -->
-      <ion-badge *ngIf="!isOnline" color="danger" style="margin-right: 15px; padding: 5px;">
+      <ion-badge *ngIf="!isOnline" color="danger" class="offline-badge">
         <ion-icon name="cloud-offline-outline"></ion-icon> OFFLINE
       </ion-badge>
-      <ion-button (click)="cerrarSesion()">
+      <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión">
         <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
       </ion-button>
     </ion-buttons>

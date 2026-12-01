@@ -1,46 +1,85 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar color="primary">
-    <ion-title>Mi Biblioteca</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content>
+  <div class="page">
 
-<ion-content class="ion-padding">
+    <h1 class="page-title">Mi biblioteca</h1>
+    <p class="page-subtitle" *ngIf="libros.length > 0">{{ libros.length }} {{ libros.length === 1 ? 'libro' : 'libros' }} en tus estanterías</p>
 
     <!-- ── Contexto: modo, avisos y botón de descarga gobernado por R1/R3 ── -->
-  <ng-container *ngIf="ctxRules.decisiones$ | async as d">
-    <p class="contexto-modo">Modo: <strong>{{ d.modo }}</strong></p>
+    <ng-container *ngIf="ctxRules.decisiones$ | async as d">
+      <div class="contexto-card">
+        <p class="contexto-modo">Modo: <strong>{{ d.modo }}</strong></p>
 
-    <!-- R3: aviso de WiFi cuando está en la sede sin Internet -->
-    <div class="aviso-wifi" *ngIf="d.avisoWifiSala">
-      Estás en la biblioteca: conéctate al WiFi de la sede para descargar libros.
+        <!-- R3: aviso de WiFi cuando está en la sede sin Internet -->
+        <div class="aviso-wifi" *ngIf="d.avisoWifiSala">
+          Estás en la biblioteca: conéctate al WiFi de la sede para descargar libros.
+        </div>
+
+        <!-- Mensajes que explican cada bloqueo -->
+        <div class="contexto-aviso" *ngFor="let m of d.mensajes">{{ m }}</div>
+
+        <!-- R1: botón de descarga habilitado solo con sede + Internet + sesión -->
+        <button type="button" class="btn-download" [disabled]="!d.permitirDescarga">
+          Descargar para lectura offline
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- Filtros por estantería -->
+    <div class="filters" *ngIf="libros.length > 0">
+      <button type="button" class="filter" [class.active]="filtro === 'Todos'" (click)="filtro = 'Todos'">
+        Todos <span>{{ libros.length }}</span>
+      </button>
+      <button type="button" class="filter" [class.active]="filtro === 'Leyendo'" (click)="filtro = 'Leyendo'">
+        Leyendo <span>{{ contar('Leyendo') }}</span>
+      </button>
+      <button type="button" class="filter" [class.active]="filtro === 'Pendiente'" (click)="filtro = 'Pendiente'">
+        Por leer <span>{{ contar('Pendiente') }}</span>
+      </button>
+      <button type="button" class="filter" [class.active]="filtro === 'Leído'" (click)="filtro = 'Leído'">
+        Leídos <span>{{ contar('Leído') }}</span>
+      </button>
     </div>
 
-    <!-- Mensajes que explican cada bloqueo -->
-    <div class="contexto-aviso" *ngFor="let m of d.mensajes">{{ m }}</div>
+    <div class="lib-list">
+      <div class="lib-card" *ngFor="let l of librosFiltrados">
 
-    <!-- R1: botón de descarga habilitado solo con sede + Internet + sesión -->
-    <ion-button [disabled]="!d.permitirDescarga">
-      Descargar para lectura offline
-    </ion-button>
-  </ng-container>
-  
-  <ion-list>
-    <ion-item *ngFor="let l of libros">
-      <ion-thumbnail slot="start">
-        <img *ngIf="l.portada_url" [src]="l.portada_url" alt="Portada">
-        <div *ngIf="!l.portada_url" class="no-cover">N/A</div>
-      </ion-thumbnail>
-      <ion-label>
-        <h3>{{ l.titulo }}</h3>
-        <p>{{ l.autor }}</p>
-        <p>Estado: <strong>{{ l.estado }}</strong></p>
-        <p *ngIf="l.paginas_totales > 0">Páginas: {{ l.paginas_leidas || 0 }} / {{ l.paginas_totales }}</p>
-      </ion-label>
-    </ion-item>
-  </ion-list>
+        <div class="cover-wrap">
+          <img *ngIf="l.portada_url" [src]="l.portada_url" alt="Portada" class="cover">
+          <div *ngIf="!l.portada_url" class="no-cover">N/A</div>
+        </div>
 
-  <div *ngIf="libros.length === 0" class="empty-state">
-    <p>Tu biblioteca está vacía.</p>
-    <p>Ve a la pestaña "Inicio" para buscar y agregar libros.</p>
+        <div class="lib-body">
+          <h3>{{ l.titulo }}</h3>
+          <p class="author">{{ l.autor }}</p>
+
+          <span class="sg-chip"
+            [class.is-reading]="l.estado === 'Leyendo'"
+            [class.is-read]="l.estado === 'Leído'"
+            [class.is-want]="l.estado === 'Pendiente'">{{ l.estado === 'Pendiente' ? 'Por leer' : l.estado }}</span>
+
+          <div class="progress-block" *ngIf="l.paginas_totales > 0">
+            <div class="progress-track">
+              <div class="progress-fill"
+                [class.done]="l.estado === 'Leído'"
+                [style.width.%]="((l.paginas_leidas || 0) / l.paginas_totales) * 100"></div>
+            </div>
+            <span class="progress-text">{{ l.paginas_leidas || 0 }} / {{ l.paginas_totales }}</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Biblioteca vacía -->
+    <div *ngIf="libros.length === 0" class="empty-state">
+      <p class="empty-title">Tu biblioteca está vacía.</p>
+      <p>Ve a la pestaña "Inicio" para buscar y agregar libros.</p>
+    </div>
+
+    <!-- Filtro sin resultados -->
+    <div *ngIf="libros.length > 0 && librosFiltrados.length === 0" class="empty-state">
+      <p>No tienes libros en esta estantería todavía.</p>
+    </div>
+
   </div>
 </ion-content>

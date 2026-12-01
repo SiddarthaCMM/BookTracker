@@ -1,104 +1,117 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar color="primary">
-    <ion-title>Mi Perfil</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content>
+  <div class="page">
 
-<ion-content class="ion-padding">
+    <h1 class="page-title">Mi perfil</h1>
 
-  <!-- ───────────────────────────────────────────────────────────────
-       RF-AUT-04: Aviso permanente de "Verifica tu correo"
-       Solo se muestra si email_verified_at es null.
-  ─────────────────────────────────────────────────────────────── -->
-  <ion-card class="verify-notice" *ngIf="correoSinVerificar">
-    <ion-card-header>
-      <ion-card-title>
-        <ion-icon name="mail-outline"></ion-icon>
-        Verifica tu correo
-      </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <p class="verify-text">
-        Algunas funciones como publicar reseñas requieren correo verificado.
-      </p>
-      <div class="verify-actions">
-        <ion-button
-          size="small"
-          fill="outline"
-          (click)="reenviarCodigo()"
-          [disabled]="cargandoVerif">
-          <ion-spinner *ngIf="cargandoVerif" name="crescent" slot="start"></ion-spinner>
-          Reenviar código
-        </ion-button>
-        <ion-button
-          size="small"
-          (click)="irAVerificar()">
-          Verificar ahora
-        </ion-button>
+    <!-- ───────────────────────────────────────────────────────────────
+         RF-AUT-04: Aviso permanente de "Verifica tu correo"
+         Solo se muestra si email_verified_at es null.
+    ─────────────────────────────────────────────────────────────── -->
+    <ion-card class="verify-notice" *ngIf="correoSinVerificar">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="mail-outline"></ion-icon>
+          Verifica tu correo
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p class="verify-text">
+          Algunas funciones como publicar reseñas requieren correo verificado.
+        </p>
+        <div class="verify-actions">
+          <ion-button
+            size="small"
+            fill="outline"
+            (click)="reenviarCodigo()"
+            [disabled]="cargandoVerif">
+            <ion-spinner *ngIf="cargandoVerif" name="crescent" slot="start"></ion-spinner>
+            Reenviar código
+          </ion-button>
+          <ion-button
+            size="small"
+            (click)="irAVerificar()">
+            Verificar ahora
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Profile header (foto + cámara) -->
+    <div class="profile-header">
+      <div class="avatar-container" (click)="tomarFoto()">
+        <img *ngIf="perfil.foto_url" [src]="perfil.foto_url" class="avatar">
+        <ion-icon *ngIf="!perfil.foto_url" name="person-circle-outline" class="placeholder-avatar"></ion-icon>
+        <div class="camera-badge">
+          <ion-icon name="camera-outline"></ion-icon>
+        </div>
       </div>
-    </ion-card-content>
-  </ion-card>
-
-  <!-- Profile header (foto + cámara) -->
-  <div class="profile-header">
-    <div class="avatar-container" (click)="tomarFoto()">
-      <img *ngIf="perfil.foto_url" [src]="perfil.foto_url" class="avatar">
-      <ion-icon *ngIf="!perfil.foto_url" name="person-circle-outline" class="placeholder-avatar"></ion-icon>
-      <div class="camera-badge">
-        <ion-icon name="camera-outline"></ion-icon>
-      </div>
+      <p class="hint">Toca la foto para cambiarla y editarla</p>
     </div>
-    <p class="hint">Toca la foto para cambiarla y editarla</p>
+
+    <!-- Cuenta -->
+    <h2 class="section-label">Cuenta</h2>
+    <div class="form-card">
+      <ion-item lines="full">
+        <ion-input label="Usuario" labelPlacement="stacked" [(ngModel)]="perfil.username"></ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-input label="Nombre" labelPlacement="stacked" [(ngModel)]="perfil.nombre"></ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-input label="Correo" labelPlacement="stacked" type="email" [(ngModel)]="perfil.email"></ion-input>
+      </ion-item>
+    </div>
+
+    <!-- Preferencias -->
+    <h2 class="section-label">Preferencias</h2>
+    <div class="form-card">
+      <ion-item lines="full">
+        <ion-input label="Fecha de Nacimiento" labelPlacement="stacked" type="date" [(ngModel)]="perfil.birth_date"></ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-select label="Idioma Preferido" labelPlacement="stacked" [(ngModel)]="perfil.idioma">
+          <ion-select-option value="es">Español</ion-select-option>
+          <ion-select-option value="en">Inglés</ion-select-option>
+          <ion-select-option value="fr">Francés</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </div>
+
+    <!-- Dispositivo -->
+    <h2 class="section-label">Dispositivo</h2>
+    <div class="form-card">
+      <ion-item lines="full">
+        <ion-input
+          label="Lector Electrónico (E-Reader)"
+          labelPlacement="stacked"
+          [value]="dispositivoConectado || 'No conectado'"
+          readonly></ion-input>
+      </ion-item>
+    </div>
+
+    <div class="actions">
+      <ion-button expand="block" fill="outline"
+        (click)="dispositivoConectado ? desconectarLector() : conectarLector()">
+        <ion-icon slot="start" name="bluetooth-outline"></ion-icon>
+        {{ dispositivoConectado ? 'Desconectar lector' : 'Conectar vía Bluetooth' }}
+      </ion-button>
+
+      <!-- RF-AUT-05: acceso a sesiones activas -->
+      <ion-button expand="block" fill="clear" (click)="irASesiones()">
+        <ion-icon slot="start" name="phone-portrait-outline"></ion-icon>
+        Sesiones activas
+      </ion-button>
+
+      <ion-button expand="block" [disabled]="guardando" (click)="guardar()">
+        <ion-icon slot="start" name="save-outline"></ion-icon>
+        Guardar Cambios
+      </ion-button>
+    </div>
+
   </div>
-
-  <ion-item lines="full">
-    <ion-input label="Usuario" labelPlacement="stacked" [(ngModel)]="perfil.username"></ion-input>
-  </ion-item>
-
-  <ion-item lines="full">
-    <ion-input label="Nombre" labelPlacement="stacked" [(ngModel)]="perfil.nombre"></ion-input>
-  </ion-item>
-
-  <ion-item lines="full">
-    <ion-input label="Correo" labelPlacement="stacked" type="email" [(ngModel)]="perfil.email"></ion-input>
-  </ion-item>
-
-  <ion-item lines="full">
-    <ion-input label="Fecha de Nacimiento" labelPlacement="stacked" type="date" [(ngModel)]="perfil.birth_date"></ion-input>
-  </ion-item>
-
-  <ion-item lines="full">
-    <ion-select label="Idioma Preferido" labelPlacement="stacked" [(ngModel)]="perfil.idioma">
-      <ion-select-option value="es">Español</ion-select-option>
-      <ion-select-option value="en">Inglés</ion-select-option>
-      <ion-select-option value="fr">Francés</ion-select-option>
-    </ion-select>
-  </ion-item>
-
-  <ion-item lines="full">
-    <ion-input
-      label="Lector Electrónico (E-Reader)"
-      labelPlacement="stacked"
-      [value]="dispositivoConectado || 'No conectado'"
-      readonly></ion-input>
-  </ion-item>
-
-  <ion-button expand="block" fill="outline" class="save-btn"
-    (click)="dispositivoConectado ? desconectarLector() : conectarLector()">
-    <ion-icon slot="start" name="bluetooth-outline"></ion-icon>
-    {{ dispositivoConectado ? 'Desconectar lector' : 'Conectar vía Bluetooth' }}
-  </ion-button>
-
-  <!-- RF-AUT-05: acceso a sesiones activas -->
-  <ion-button expand="block" fill="clear" class="save-btn" (click)="irASesiones()">
-    <ion-icon slot="start" name="phone-portrait-outline"></ion-icon>
-    Sesiones activas
-  </ion-button>
-
-  <ion-button expand="block" class="save-btn" [disabled]="guardando" (click)="guardar()">
-    <ion-icon slot="start" name="save-outline"></ion-icon>
-    Guardar Cambios
-  </ion-button>
 
   <!-- MODAL DEL PHOTOEDITOR SDK -->
   <ion-modal [isOpen]="isEditorOpen"

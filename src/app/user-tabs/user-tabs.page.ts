@@ -9,10 +9,13 @@ import { LoginService } from '../login/login.service';
   selector: 'app-user-tabs',
   template: `
     <ion-header class="ion-no-border">
-      <ion-toolbar color="success">
-        <ion-title>Mi Lector</ion-title>
+      <ion-toolbar>
+        <div slot="start" class="brand">
+          <span class="brand-mark"><i></i><i></i><i></i></span>
+          <span>Mi Lector</span>
+        </div>
         <ion-buttons slot="end">
-          <ion-button (click)="cerrarSesion()">
+          <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión">
             <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
           </ion-button>
         </ion-buttons>
@@ -35,6 +38,16 @@ import { LoginService } from '../login/login.service';
       </ion-tab-bar>
     </ion-tabs>
   `,
+  styles: [`
+    /* Las pestañas empiezan debajo de la barra superior (en vez de taparla) */
+    ion-tabs {
+      position: relative;
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 0;
+      contain: none;
+    }
+  `],
   standalone: true,
   imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton]
 })

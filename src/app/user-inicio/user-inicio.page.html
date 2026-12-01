@@ -1,50 +1,65 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar color="primary">
-    <ion-title>Buscar Libros</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content>
+  <div class="page">
 
-<ion-content class="ion-padding">
-  
-  <ion-searchbar 
-    placeholder="Busca por título, autor o ISBN..."
-    [(ngModel)]="query"
-    (ionInput)="buscar($event)"
-    [debounce]="400">
-  </ion-searchbar>
+    <h1 class="page-title">Descubre libros</h1>
+    <p class="page-subtitle">Busca por título, autor o ISBN y agrégalos a tu biblioteca.</p>
 
-  <div *ngIf="cargando" class="loading-container">
-    <ion-spinner name="crescent"></ion-spinner>
-  </div>
+    <ion-searchbar
+      class="search"
+      placeholder="Busca por título, autor o ISBN..."
+      [(ngModel)]="query"
+      (ionInput)="buscar($event)"
+      [debounce]="400">
+    </ion-searchbar>
 
-  <!-- Lista de Resultados -->
-  <div class="book-list" *ngIf="!cargando">
-    <div class="book-card" *ngFor="let libro of resultados">
-      <img *ngIf="libro.portada_url" [src]="libro.portada_url" alt="Portada" class="book-cover">
-      <ion-icon *ngIf="!libro.portada_url" name="book-outline" class="placeholder-icon"></ion-icon>
-      
-      <div class="book-info">
-        <h3>{{ libro.titulo }}</h3>
-        <p>{{ libro.autor }}</p>
-        <p class="pages" *ngIf="libro.paginas_totales">{{ libro.paginas_totales }} páginas</p>
-      </div>
+    <div *ngIf="cargando" class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
 
-      <div class="book-actions">
-        <ion-button size="small" fill="clear" (click)="agregarLibro(libro, 'Pendiente')">
-          <ion-icon slot="icon-only" name="add-outline"></ion-icon> Por leer
-        </ion-button>
-        <ion-button size="small" fill="clear" color="success" (click)="agregarLibro(libro, 'Leído')">
-          <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon> Leído
-        </ion-button>
+    <!-- Estado inicial -->
+    <div class="hint" *ngIf="!cargando && resultados.length === 0 && (!query || query.trim().length < 3)">
+      <div class="hint-icon"><ion-icon name="search-outline"></ion-icon></div>
+      <p>Escribe al menos 3 letras para empezar a buscar.</p>
+    </div>
+
+    <!-- Lista de Resultados -->
+    <div class="book-list" *ngIf="!cargando">
+      <div class="book-card" *ngFor="let libro of resultados">
+
+        <div class="cover-wrap">
+          <img *ngIf="libro.portada_url" [src]="libro.portada_url" alt="Portada" class="book-cover">
+          <div *ngIf="!libro.portada_url" class="cover-placeholder">
+            <ion-icon name="book-outline"></ion-icon>
+          </div>
+        </div>
+
+        <div class="book-body">
+          <h3>{{ libro.titulo }}</h3>
+          <p class="author">{{ libro.autor }}</p>
+          <span class="sg-chip" *ngIf="libro.paginas_totales">{{ libro.paginas_totales }} páginas</span>
+
+          <div class="book-actions">
+            <ion-button size="small" fill="outline" (click)="agregarLibro(libro, 'Pendiente')">
+              <ion-icon slot="start" name="add-outline"></ion-icon>
+              Por leer
+            </ion-button>
+            <ion-button size="small" color="success" (click)="agregarLibro(libro, 'Leído')">
+              <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+              Leído
+            </ion-button>
+          </div>
+        </div>
+
       </div>
     </div>
+
   </div>
 
   <!-- Modal para buscar en Google -->
   <ion-modal [isOpen]="isModalExternoOpen" (didDismiss)="cerrarModal()">
     <ng-template>
       <ion-header>
-        <ion-toolbar color="primary">
+        <ion-toolbar>
           <ion-title>Búsqueda Externa</ion-title>
           <ion-buttons slot="end">
             <ion-button (click)="cerrarModal()">Cerrar</ion-button>
@@ -57,7 +72,7 @@
         </div>
         <h2 class="modal-title">No encontramos "{{ query }}"</h2>
         <p class="modal-text">¿Deseas buscar en Open Library y agregarlo a tu colección?</p>
-        
+
         <ion-button expand="block" (click)="buscarEnExterno()">
           <ion-icon slot="start" name="search-outline"></ion-icon>
           Buscar en Open Library

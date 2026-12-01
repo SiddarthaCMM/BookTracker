@@ -1,181 +1,193 @@
-/* Fondo para que resalte la tarjeta blanca */
-ion-content {
-  --background: #f4f5f8;
+/* ───────── Login · estilo StoryGraph ───────── */
+
+.auth-wrap {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 7vh 20px 32px;
 }
 
-@import url('https://fonts.googleapis.com/css?family=Montserrat');
+.auth-hero {
+  margin-bottom: 24px;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+  h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--sg-text);
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: var(--sg-muted);
+  }
 }
 
-#msform {
-  width: 400px;
-  max-width: 90%;
-  margin: 50px auto;
-  text-align: center;
-  position: relative;
+.auth-card {
+  background: var(--sg-surface);
+  border: 1px solid var(--sg-border);
+  border-radius: 20px;
+  box-shadow: var(--sg-shadow);
+  padding: 24px 20px;
 }
 
-#msform fieldset {
-  background: white;
-  border: 0 none;
-  border-radius: 3px;
-  box-shadow: 0 0 15px 1px rgba(0, 0, 0, 0.4);
-  padding: 20px 30px;
-  width: 100%;
-  position: relative;
+/* ── Campos ── */
+.field {
+  display: block;
+  margin-bottom: 16px;
 }
 
-#msform input[type="email"],
-#msform input[type="password"],
-#msform input[type="text"] {
-  padding: 15px;
-  border: 1px solid #ccc;
-  border-radius: 3px;
-  margin-bottom: 10px;
-  width: 100%;
-  box-sizing: border-box;
-  font-family: Montserrat, Arial, Verdana, sans-serif;
-  color: #2c3e50;
+.field-label {
+  display: block;
+  margin-bottom: 6px;
   font-size: 13px;
-  background: white;
+  font-weight: 600;
+  color: var(--sg-text);
 }
 
-/* --- Contenedor de contraseña + botón ojo --- */
+.field input[type='email'],
+.field input[type='password'],
+.field input[type='text'] {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--sg-radius-sm);
+  background: var(--sg-bg);
+  color: var(--sg-text);
+  font-family: inherit;
+  font-size: 16px; /* 16px evita el zoom automático en iOS */
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+
+  &::placeholder {
+    color: var(--sg-faint);
+  }
+
+  &:focus {
+    border-color: var(--sg-primary);
+    background: var(--sg-surface);
+    box-shadow: 0 0 0 3px var(--sg-primary-soft);
+  }
+}
+
 .password-wrap {
   position: relative;
-  margin-bottom: 10px;
-}
 
-.password-wrap input {
-  margin-bottom: 0 !important;
-  padding-right: 44px !important;
+  input {
+    padding-right: 48px !important;
+  }
 }
 
 .toggle-eye {
   position: absolute;
   top: 50%;
-  right: 8px;
+  right: 6px;
   transform: translateY(-50%);
-  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sg-muted);
   cursor: pointer;
-  font-size: 18px;
-  color: #888;
-  padding: 4px 8px;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    background: var(--sg-surface-2);
+  }
 }
 
-/* --- Mantener sesión --- */
+/* ── Mantener sesión ── */
 .remember-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: #666;
-  margin: 6px 2px 14px;
-  cursor: pointer;
-}
-
-.remember-row input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: #27ae60;
-}
-
-/* --- Botón submit --- */
-#msform .action-button {
-  width: 140px;
-  background: #27ae60;
-  font-weight: bold;
-  color: white;
-  border: 0 none;
-  border-radius: 3px;
-  cursor: pointer;
-  padding: 12px;
-  margin: 10px 5px 0 5px;
-  text-decoration: none;
+  gap: 10px;
+  margin: 4px 0 20px;
   font-size: 14px;
-  transition: background 0.2s ease;
+  color: var(--sg-muted);
+  cursor: pointer;
+
+  input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--sg-primary);
+  }
 }
 
-#msform .action-button:hover:not(:disabled),
-#msform .action-button:focus:not(:disabled) {
-  box-shadow: 0 0 0 2px white, 0 0 0 3px #27ae60;
+/* ── Botón principal ── */
+.btn-primary {
+  display: block;
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sg-primary);
+  color: var(--sg-on-primary);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.05s ease;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
-#msform .action-button:disabled {
-  background: #95a5a6;
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-.fs-title {
-  font-size: 15px;
-  text-transform: uppercase;
-  color: #2c3e50;
-  margin-bottom: 10px;
-}
-
-.fs-subtitle {
-  font-weight: normal;
-  font-size: 13px;
-  color: #666;
-  margin-bottom: 20px;
-}
-
-/* --- Enlaces inferiores --- */
+/* ── Enlaces ── */
 .links-row {
-  margin-top: 18px;
-  font-size: 13px;
-  color: #666;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--sg-faint);
+
+  a {
+    color: var(--sg-primary);
+    font-weight: 600;
+    cursor: pointer;
+  }
 }
 
-.links-row a {
-  color: #27ae60;
-  text-decoration: underline;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.links-row .sep {
-  margin: 0 8px;
-  color: #ccc;
-}
-
-/* RF-AUT-01 (mantener por compatibilidad) */
-.register-link {
-  margin-top: 16px;
-  font-size: 13px;
-  color: #666;
-}
-
-.register-link a {
-  color: #27ae60;
-  text-decoration: underline;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-/* Enlace de geolocalización al final del form */
 .geo-link {
-  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 24px 0 0;
   font-size: 13px;
-  color: #666;
-  text-align: center;
-}
+  color: var(--sg-muted);
 
-.geo-link ion-icon {
-  vertical-align: middle;
-  margin-right: 4px;
-  color: var(--ion-color-primary, #3880ff);
-}
+  ion-icon {
+    color: var(--sg-primary);
+  }
 
-.geo-link a {
-  color: var(--ion-color-primary, #3880ff);
-  text-decoration: underline;
-  cursor: pointer;
-  font-weight: 600;
+  a {
+    color: var(--sg-muted);
+    text-decoration: underline;
+    cursor: pointer;
+  }
 }

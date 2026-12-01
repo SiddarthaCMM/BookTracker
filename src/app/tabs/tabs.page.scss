@@ -1,7 +1,29 @@
-
+/* Las pestañas empiezan debajo de la barra superior (sin alturas fijas) */
 ion-tabs {
-  /* Esto le dice a los tabs que empiecen después de la barra de arriba */
   position: relative;
-  height: calc(100% - 56px); /* 56px es la altura estándar de la toolbar */
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
   contain: none;
+}
+
+.role-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--sg-primary-soft);
+  color: var(--sg-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.offline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
 }

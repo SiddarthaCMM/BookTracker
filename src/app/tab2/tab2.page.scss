@@ -1,54 +1,66 @@
- $color-principal: #455a64;
+/* Estilos compartidos (tabla, encabezado, modal): ver bloque "Pantallas de administración" en src/global.scss */
 
-ion-content {
-  --background: #f4f5f8;
+.text-muted {
+  font-size: 12px;
+  color: var(--sg-muted);
 }
 
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  h2 {
-    margin: 0;
-    color: $color-principal;
-    font-weight: 600;
-  }
+/* Portadas */
+.book-cover {
+  width: 40px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.25);
 }
 
-.table-container {
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+.placeholder-icon {
+  font-size: 40px;
+  color: var(--sg-faint);
+}
+
+/* Barra de progreso */
+.progress-bar {
+  width: 100%;
+  min-width: 80px;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--sg-surface-2);
   overflow: hidden;
 }
 
-table { width: 100%; border-collapse: collapse; }
-thead { background: #fafbfc; }
-th { text-align: left; padding: 16px; font-size: 14px; font-weight: 600; color: #8898aa; text-transform: uppercase; border-bottom: 1px solid #e6e8eb; }
-td { padding: 16px; font-size: 14px; color: #525f7f; border-bottom: 1px solid #f0f2f5; vertical-align: middle; }
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:hover { background-color: #f9fafb; }
-.acciones-col { text-align: right; white-space: nowrap; }
-.empty-state { text-align: center; color: #8898aa; padding: 30px; }
-.text-muted { color: #8898aa; font-size: 12px; }
-
-/* Portadas */
-.book-cover { width: 40px; height: 60px; object-fit: cover; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-.placeholder-icon { font-size: 40px; color: #ccc; }
-
-/* Barra de progreso */
-.progress-bar { width: 100%; height: 6px; background: #e6e8eb; border-radius: 3px; margin-top: 4px; overflow: hidden; }
-.progress-fill { height: 100%; background: #2ecc71; border-radius: 3px; transition: width 0.3s ease; }
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sg-reading);
+  transition: width 0.3s ease;
+}
 
 /* Insignias de estado */
-.status-badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
-.status-pending { background: #f0f2f5; color: #8898aa; }
-.status-reading { background: #e3f2fd; color: #1976d2; }
-.status-read { background: #e8f5e9; color: #2e7d32; }
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 
-.modal-actions { margin-top: 30px; padding: 0 16px; }
+.status-pending { background: rgba(91, 127, 214, 0.16); color: #4466bb; }
+.status-reading { background: rgba(224, 159, 62, 0.16); color: #b57a1c; }
+.status-read    { background: rgba(58, 157, 110, 0.16); color: #2c8058; }
 
-@media screen and (max-width: 700px) {
-  th:nth-child(3), td:nth-child(3) { display: none; }
+@media (prefers-color-scheme: dark) {
+  .status-pending { color: #8fa9e8; }
+  .status-reading { color: #f0bd6e; }
+  .status-read    { color: #6cc79a; }
+}
+
+/* Móvil: oculta la columna de portada para dar espacio al progreso */
+@media screen and (max-width: 520px) {
+  th:nth-child(1),
+  td:nth-child(1) {
+    display: none;
+  }
 }

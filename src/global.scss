@@ -1,14 +1,3 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
 /* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
 
@@ -18,20 +7,437 @@
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
 
-/* Optional CSS utils that can be commented out */
+/* Optional CSS utils */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+/* Dark mode (sigue la preferencia del sistema) */
 @import "@ionic/angular/css/palettes/dark.system.css";
+
+/* Fuente: Inter (si no hay internet cae a la fuente del sistema) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ═══════════════════════════════════════════════════════════════
+   Mi Lector · estilos globales (look StoryGraph: limpio y redondeado)
+   ═══════════════════════════════════════════════════════════════ */
+
+body {
+  letter-spacing: -0.005em;
+}
+
+ion-content {
+  --background: var(--sg-bg);
+  --color: var(--sg-text);
+}
+
+/* ── Barra superior: blanca, limpia, con una línea fina abajo ── */
+ion-header ion-toolbar:not(.ion-color),
+ion-header ion-toolbar.ion-color-primary,
+ion-header ion-toolbar.ion-color-success {
+  --background: var(--sg-surface);
+  --color: var(--sg-text);
+  --border-width: 0 0 1px 0;
+  --border-color: var(--sg-border);
+}
+
+ion-header ion-toolbar ion-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+ion-header ion-toolbar ion-button:not(.button-solid) {
+  --color: var(--sg-text);
+}
+
+/* ── Marca (logo + nombre) ── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline-start: 16px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sg-text);
+}
+
+.brand-mark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 20px;
+
+  i {
+    display: block;
+    width: 5px;
+    border-radius: 2px;
+    background: var(--sg-primary);
+  }
+  i:nth-child(1) { height: 12px; }
+  i:nth-child(2) { height: 20px; background: var(--sg-reading); }
+  i:nth-child(3) { height: 15px; background: var(--sg-read); }
+}
+
+/* ── Barra de pestañas inferior ── */
+ion-tab-bar {
+  --background: var(--sg-surface);
+  --border: 1px solid var(--sg-border);
+  padding-top: 4px;
+}
+
+ion-tab-button {
+  --color: var(--sg-faint);
+  --color-selected: var(--sg-primary);
+  --ripple-color: transparent;
+
+  ion-label {
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  ion-icon {
+    font-size: 22px;
+    padding: 3px 18px;
+    border-radius: 999px;
+    box-sizing: content-box;
+    transition: background 0.2s ease;
+  }
+
+  &.tab-selected ion-icon {
+    background: var(--sg-primary-soft);
+  }
+}
+
+/* ── Botones de Ionic: píldora, sin MAYÚSCULAS ── */
+ion-button {
+  --border-radius: 999px;
+  --box-shadow: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+/* ── Formularios (ion-item / ion-input) ── */
+ion-item {
+  --background: var(--sg-surface);
+  --border-color: var(--sg-border);
+  --color: var(--sg-text);
+}
+
+ion-searchbar {
+  --background: var(--sg-surface);
+  --border-radius: 999px;
+  --box-shadow: none;
+  --color: var(--sg-text);
+  --placeholder-color: var(--sg-faint);
+  --icon-color: var(--sg-faint);
+}
+
+/* ── Tarjetas de Ionic ── */
+ion-card {
+  --background: var(--sg-surface);
+  --color: var(--sg-text);
+  border-radius: var(--sg-radius);
+  border: 1px solid var(--sg-border);
+  box-shadow: var(--sg-shadow);
+}
+
+/* ═══ Utilidades reutilizables ═══ */
+
+/* Título grande de página */
+.page-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--sg-text);
+}
+
+.page-subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--sg-muted);
+}
+
+/* Etiqueta tipo pastilla (estado del libro, etc.) */
+.sg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--sg-surface-2);
+  color: var(--sg-muted);
+
+  &.is-reading { background: rgba(224, 159, 62, 0.16); color: #b57a1c; }
+  &.is-read    { background: rgba(58, 157, 110, 0.16); color: #2c8058; }
+  &.is-want    { background: rgba(91, 127, 214, 0.16); color: #4466bb; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .sg-chip {
+    &.is-reading { color: #f0bd6e; }
+    &.is-read    { color: #6cc79a; }
+    &.is-want    { color: #8fa9e8; }
+  }
+}
+
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 22px 16px 32px;
+}
+
+/* ── Foto de perfil ── */
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 24px 0 28px;
+}
+
+.avatar-container {
+  position: relative;
+  cursor: pointer;
+}
+
+.avatar,
+.placeholder-avatar {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--sg-surface);
+  box-shadow: var(--sg-shadow);
+}
+
+.placeholder-avatar {
+  font-size: 112px;
+  color: var(--sg-faint);
+  background: var(--sg-surface);
+}
+
+.camera-badge {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--sg-bg);
+  background: var(--sg-primary);
+  color: var(--sg-on-primary);
+  font-size: 16px;
+}
+
+.hint {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--sg-muted);
+}
+
+/* ── Secciones del formulario ── */
+.section-label {
+  margin: 22px 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sg-muted);
+}
+
+.form-card {
+  background: var(--sg-surface);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--sg-radius);
+  box-shadow: var(--sg-shadow);
+  overflow: hidden;
+
+  ion-item {
+    --background: transparent;
+    --padding-start: 16px;
+    --inner-padding-end: 16px;
+    --min-height: 62px;
+  }
+
+  ion-item:last-child {
+    --border-width: 0;
+    --inner-border-width: 0;
+  }
+}
+
+/* ── Botones ── */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 28px;
+
+  ion-button {
+    margin: 0;
+    height: 48px;
+    font-size: 15px;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────
+   RF-AUT-04: Aviso de verificación de correo
+   ─────────────────────────────────────────────────────────────── */
+.verify-notice {
+  margin: 18px 0 0;
+  --background: rgba(224, 159, 62, 0.12);
+  border: 1px solid rgba(224, 159, 62, 0.45);
+  box-shadow: none;
+}
+
+.verify-notice ion-card-header {
+  padding-bottom: 4px;
+}
+
+.verify-notice ion-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sg-text);
+}
+
+.verify-notice ion-card-title ion-icon {
+  font-size: 20px;
+  color: var(--sg-reading);
+}
+
+.verify-text {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--sg-muted);
+}
+
+.verify-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.verify-actions ion-button {
+  margin: 0;
+  font-size: 13px;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   Pantallas de administración (Usuarios, Libros, Dashboard)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Encabezado de página: título + botón de acción */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 960px;
+  margin: 4px auto 18px;
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--sg-text);
+  }
+}
+
+/* Tabla dentro de una tarjeta */
+.table-container {
+  max-width: 960px;
+  margin: 0 auto;
+  overflow-x: auto;
+  background: var(--sg-surface);
+  border: 1px solid var(--sg-border);
+  border-radius: var(--sg-radius);
+  box-shadow: var(--sg-shadow);
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    background: var(--sg-surface-2);
+  }
+
+  th {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--sg-border);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--sg-muted);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--sg-border);
+    font-size: 14px;
+    vertical-align: middle;
+    color: var(--sg-text);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover {
+    background: var(--sg-surface-2);
+  }
+
+  .acciones-col {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .empty-state {
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--sg-muted);
+  }
+
+  td ion-button {
+    --padding-start: 8px;
+    --padding-end: 8px;
+    margin: 0;
+  }
+}
+
+/* Botón de acción de la cabecera */
+.page-header ion-button {
+  --padding-start: 18px;
+  --padding-end: 18px;
+  height: 40px;
+  margin: 0;
+}
+
+/* Botón dentro de modales */
+.modal-actions {
+  margin-top: 28px;
+  padding: 0 16px;
+
+  ion-button {
+    height: 48px;
+    font-size: 15px;
+  }
+}
