@@ -1,25 +1,33 @@
-import { Component, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonContent, ToastController } from '@ionic/angular';
-import * as d3 from 'd3';
-import { Tab3Service } from './tab3.service';
+import { UsuariosService, Usuario } from '../tab1/usuarios.service';
+import { LibrosService, Libro } from '../tab2/libros.service';
 
-interface ChartInput {
-  labels: string[];
-  data: Array<number | string>;
+interface DiaRegistro {
+  etiqueta: string;
+  cantidad: number;
+  pct: number;
 }
-interface Punto {
-  label: string;
-  value: number;
+interface FilaRanking {
+  titulo: string;
+  detalle: string;
+  cantidad: number;
+  pct: number;
+}
+interface FilaCatalogo {
+  etiqueta: string;
+  cantidad: number;
+  pct: number;
 }
 
-const MARGIN = { top: 20, right: 20, bottom: 30, left: 34 };
-const COLORES_ESTADO: Record<string, string> = {
-  Pendiente: '#f1c40f',
-  Leyendo: '#3498db',
-  'Leído': '#2ecc71',
-};
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 
+/**
+ * Dashboard del ADMIN: información general de la plataforma
+ * (usuarios y catálogo de libros). No muestra estados de lectura:
+ * eso es información de cada lector, no de la plataforma.
+ */
 @Component({
   selector: 'app-tab3',
   templateUrl: 'tab3.page.html',
@@ -28,187 +36,141 @@ const COLORES_ESTADO: Record<string, string> = {
   imports: [CommonModule, IonContent],
 })
 export class Tab3Page {
-  @ViewChild('statusChart') statusChartRef!: ElementRef<HTMLDivElement>;
-  @ViewChild('ratingChart') ratingChartRef!: ElementRef<HTMLDivElement>;
-  @ViewChild('trendChart') trendChartRef!: ElementRef<HTMLDivElement>;
+  cargando = true;
+  desdeCache = false;
 
-  public metrics = { total_users: 0, total_books: 0, reading_books: 0, read_books: 0 };
+  // Indicadores
+  totalUsuarios = 0;
+  nuevosSemana = 0;
+  totalLibros = 0;
+  titulosDistintos = 0;
+  usuariosConLibros = 0;
+  catalogoIncompleto = 0;
+
+  // Secciones
+  semana: DiaRegistro[] = [];
+  topLibros: FilaRanking[] = [];
+  topUsuarios: FilaRanking[] = [];
+  calidad: FilaCatalogo[] = [];
 
   constructor(
-    private tab3Service: Tab3Service,
+    private usuariosService: UsuariosService,
+    private librosService: LibrosService,
     private cdr: ChangeDetectorRef,
     private toastController: ToastController
   ) {}
 
   ionViewWillEnter() {
-    this.loadDashboard();
+    this.cargar();
   }
 
-  async loadDashboard() {
+  async cargar() {
     try {
-      const data = await this.tab3Service.getDashboardData();
-      if (!data?.success) {
-        this.presentToast('No se pudo cargar el dashboard');
-        return;
-      }
-
-      this.metrics = data.metrics;
-      this.cdr.detectChanges(); // pinta los contenedores antes de dibujar los SVG
-
-      // Limpiar contenedores
-      for (const ref of [this.statusChartRef, this.ratingChartRef, this.trendChartRef]) {
-        d3.select(ref.nativeElement).selectAll('*').remove();
-      }
-
-      this.drawDonutChart(this.toPuntos(data.status_chart));
-      this.drawBarChart(this.toPuntos(data.rating_chart));
-      this.drawLineChart(this.toPuntos(data.trend_chart));
+      const [usuarios, libros] = await Promise.all([
+        this.usuariosService.obtenerUsuarios(),
+        this.librosService.obtenerLibros(),
+      ]);
+      this.desdeCache = usuarios.fromCache || libros.fromCache;
+      this.calcular(usuarios.data, libros.data);
     } catch (error: any) {
-      console.error('Error al cargar dashboard', error);
-      this.presentToast(error.response?.data?.message || 'Sin conexión: no se pudo cargar el dashboard');
+      console.error('Error al cargar el dashboard del admin', error);
+      this.presentToast(error?.response?.data?.message || 'No se pudo cargar el dashboard');
+    } finally {
+      this.cargando = false;
+      this.cdr.detectChanges();
     }
   }
 
-  private toPuntos(chart: ChartInput | undefined): Punto[] {
-    if (!chart || !Array.isArray(chart.labels)) {
-      return [];
+  private calcular(usuarios: Usuario[], libros: Libro[]) {
+    // ── Usuarios ──
+    this.totalUsuarios = usuarios.length;
+    this.semana = this.registrosUltimaSemana(usuarios);
+    this.nuevosSemana = this.semana.reduce((s, d) => s + d.cantidad, 0);
+
+    // ── Catálogo ──
+    this.totalLibros = libros.length;
+
+    const porTitulo = new Map<string, { libro: Libro; cantidad: number }>();
+    for (const l of libros) {
+      const clave = this.claveLibro(l);
+      const previo = porTitulo.get(clave);
+      if (previo) {
+        previo.cantidad++;
+      } else {
+        porTitulo.set(clave, { libro: l, cantidad: 1 });
+      }
     }
-    return chart.labels.map((label, i) => ({ label: String(label), value: Number(chart.data?.[i]) || 0 }));
-  }
+    this.titulosDistintos = porTitulo.size;
+    this.topLibros = this.aRanking(
+      [...porTitulo.values()].map((x) => ({ titulo: x.libro.titulo, detalle: x.libro.autor, cantidad: x.cantidad }))
+    );
 
-  /** SVG responsivo (viewBox) con un <g> ya desplazado por los márgenes */
-  private crearSvg(host: HTMLElement, width: number, height: number, margin = MARGIN) {
-    const svg = d3
-      .select(host)
-      .append('svg')
-      .attr('viewBox', `0 0 ${width} ${height}`)
-      .attr('width', '100%')
-      .style('max-width', `${width}px`)
-      .style('height', 'auto');
-    const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
-    return { svg, g, w: width - margin.left - margin.right, h: height - margin.top - margin.bottom };
-  }
-
-  private mensajeVacio(host: HTMLElement, texto = 'Sin datos todavía') {
-    d3.select(host).append('p').style('text-align', 'center').style('color', '#999').text(texto);
-  }
-
-  // 1. GRÁFICA DE DONA (Estados) con leyenda
-  private drawDonutChart(data: Punto[]) {
-    const host = this.statusChartRef.nativeElement;
-    const total = d3.sum(data, (d) => d.value);
-    if (data.length === 0 || total === 0) {
-      this.mensajeVacio(host);
-      return;
+    // ── Usuarios con más libros (solo cuántos tienen, no qué leen) ──
+    const porUsuario = new Map<string, { nombre: string; cantidad: number }>();
+    for (const l of libros) {
+      const id = String(l.usuario_id ?? l.usuario_email ?? '');
+      if (!id) continue;
+      const nombre = l.usuario_nombre || l.usuario_email || `Usuario #${l.usuario_id}`;
+      const previo = porUsuario.get(id);
+      if (previo) {
+        previo.cantidad++;
+      } else {
+        porUsuario.set(id, { nombre, cantidad: 1 });
+      }
     }
+    this.usuariosConLibros = porUsuario.size;
+    this.topUsuarios = this.aRanking(
+      [...porUsuario.values()].map((x) => ({ titulo: x.nombre, detalle: '', cantidad: x.cantidad }))
+    );
 
-    const width = 320;
-    const height = 220;
-    const radius = 90;
-    const color = d3
-      .scaleOrdinal<string, string>()
-      .domain(Object.keys(COLORES_ESTADO))
-      .range(Object.values(COLORES_ESTADO))
-      .unknown('#95a5a6');
+    // ── Calidad del catálogo (qué datos le faltan a los libros) ──
+    const sinPortada = libros.filter((l) => !l.portada_url).length;
+    const sinPaginas = libros.filter((l) => !(Number(l.paginas_totales) > 0)).length;
+    const sinIsbn = libros.filter((l) => !(l.isbn ?? '').trim()).length;
+    this.catalogoIncompleto = libros.filter(
+      (l) => !l.portada_url || !(Number(l.paginas_totales) > 0) || !(l.isbn ?? '').trim()
+    ).length;
 
-    const svg = d3.select(host).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('width', '100%').style('max-width', `${width}px`);
-    const g = svg.append('g').attr('transform', `translate(${radius + 15},${height / 2})`);
-
-    const pie = d3.pie<Punto>().sort(null).value((d) => d.value);
-    const arc = d3.arc<d3.PieArcDatum<Punto>>().innerRadius(radius * 0.55).outerRadius(radius);
-
-    g.selectAll('path')
-      .data(pie(data))
-      .enter()
-      .append('path')
-      .attr('fill', (d) => color(d.data.label))
-      .attr('d', (d) => arc(d) ?? '')
-      .style('opacity', 0.92);
-
-    g.append('text').text(String(total)).attr('text-anchor', 'middle').attr('dy', '0.1em').style('font-size', '22px').style('font-weight', '600').style('fill', '#444');
-    g.append('text').text('libros').attr('text-anchor', 'middle').attr('dy', '1.6em').style('font-size', '11px').style('fill', '#888');
-
-    // Leyenda
-    const legend = svg.append('g').attr('transform', `translate(${radius * 2 + 40},${height / 2 - data.length * 12})`);
-    data.forEach((d, i) => {
-      const row = legend.append('g').attr('transform', `translate(0,${i * 24})`);
-      row.append('rect').attr('width', 12).attr('height', 12).attr('rx', 3).attr('fill', color(d.label));
-      row.append('text').attr('x', 18).attr('y', 10).style('font-size', '12px').style('fill', '#555').text(`${d.label}: ${d.value}`);
-    });
+    const pct = (n: number) => (this.totalLibros > 0 ? (n / this.totalLibros) * 100 : 0);
+    this.calidad = [
+      { etiqueta: 'Sin portada', cantidad: sinPortada, pct: pct(sinPortada) },
+      { etiqueta: 'Sin número de páginas', cantidad: sinPaginas, pct: pct(sinPaginas) },
+      { etiqueta: 'Sin ISBN', cantidad: sinIsbn, pct: pct(sinIsbn) },
+    ];
   }
 
-  // 2. GRÁFICA DE BARRAS (Calificaciones)
-  private drawBarChart(data: Punto[]) {
-    const host = this.ratingChartRef.nativeElement;
-    if (data.length === 0 || d3.sum(data, (d) => d.value) === 0) {
-      this.mensajeVacio(host);
-      return;
-    }
-
-    const { svg, g, w, h } = this.crearSvg(host, 320, 250);
-    const maxY = Math.max(1, d3.max(data, (d) => d.value) ?? 1);
-    const x = d3.scaleBand<string>().domain(data.map((d) => d.label)).range([0, w]).padding(0.2);
-    const y = d3.scaleLinear().domain([0, maxY]).nice().range([h, 0]);
-
-    g.selectAll('rect')
-      .data(data)
-      .enter()
-      .append('rect')
-      .attr('x', (d) => x(d.label) ?? 0)
-      .attr('y', (d) => y(d.value))
-      .attr('width', x.bandwidth())
-      .attr('height', (d) => h - y(d.value))
-      .attr('rx', 3)
-      .attr('fill', '#9b59b6');
-
-    g.selectAll('text.valor')
-      .data(data)
-      .enter()
-      .append('text')
-      .attr('class', 'valor')
-      .attr('x', (d) => (x(d.label) ?? 0) + x.bandwidth() / 2)
-      .attr('y', (d) => y(d.value) - 4)
-      .attr('text-anchor', 'middle')
-      .style('font-size', '10px')
-      .style('fill', '#666')
-      .text((d) => (d.value > 0 ? String(d.value) : ''));
-
-    g.append('g').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x));
-    g.append('g').call(d3.axisLeft(y).ticks(Math.min(5, maxY)).tickFormat(d3.format('d')));
-    svg.attr('role', 'img').attr('aria-label', 'Distribución de calificaciones');
+  /** Un mismo libro agregado por varios usuarios cuenta como un solo título */
+  private claveLibro(l: Libro): string {
+    const isbn = (l.isbn ?? '').trim().toLowerCase();
+    return isbn || `${(l.titulo ?? '').trim().toLowerCase()}|${(l.autor ?? '').trim().toLowerCase()}`;
   }
 
-  // 3. GRÁFICA DE LÍNEA (Tendencia)
-  private drawLineChart(data: Punto[]) {
-    const host = this.trendChartRef.nativeElement;
-    if (data.length === 0) {
-      this.mensajeVacio(host);
-      return;
+  private aRanking(filas: { titulo: string; detalle: string; cantidad: number }[]): FilaRanking[] {
+    const top = filas.sort((a, b) => b.cantidad - a.cantidad).slice(0, 5);
+    const max = Math.max(1, ...top.map((f) => f.cantidad));
+    return top.map((f) => ({ ...f, pct: (f.cantidad / max) * 100 }));
+  }
+
+  private claveDia(d: Date): string {
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${mm}-${dd}`;
+  }
+
+  /** Registros de usuarios por día en los últimos 7 días (incluye hoy) */
+  private registrosUltimaSemana(usuarios: Usuario[]): DiaRegistro[] {
+    const dias: { clave: string; etiqueta: string }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      dias.push({ clave: this.claveDia(d), etiqueta: `${DIAS[d.getDay()]} ${d.getDate()}` });
     }
-
-    const { svg, g, w, h } = this.crearSvg(host, 320, 250);
-    const maxY = Math.max(1, d3.max(data, (d) => d.value) ?? 1);
-    const x = d3.scalePoint<string>().domain(data.map((d) => d.label)).range([0, w]);
-    const y = d3.scaleLinear().domain([0, maxY]).nice().range([h, 0]);
-
-    const line = d3.line<Punto>().x((d) => x(d.label) ?? 0).y((d) => y(d.value)).curve(d3.curveMonotoneX);
-    const area = d3.area<Punto>().x((d) => x(d.label) ?? 0).y0(h).y1((d) => y(d.value)).curve(d3.curveMonotoneX);
-
-    g.append('path').datum(data).attr('fill', 'rgba(230, 126, 34, 0.2)').attr('d', area);
-    g.append('path').datum(data).attr('fill', 'none').attr('stroke', '#e67e22').attr('stroke-width', 2).attr('d', line);
-
-    g.selectAll('circle')
-      .data(data)
-      .enter()
-      .append('circle')
-      .attr('cx', (d) => x(d.label) ?? 0)
-      .attr('cy', (d) => y(d.value))
-      .attr('r', 3)
-      .attr('fill', '#e67e22');
-
-    g.append('g').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x));
-    g.append('g').call(d3.axisLeft(y).ticks(Math.min(5, maxY)).tickFormat(d3.format('d')));
-    svg.attr('role', 'img').attr('aria-label', 'Nuevos usuarios por día');
+    const conteo = dias.map((dia) => ({
+      etiqueta: dia.etiqueta,
+      cantidad: usuarios.filter((u) => (u.created_at ?? '').slice(0, 10) === dia.clave).length,
+    }));
+    const max = Math.max(1, ...conteo.map((c) => c.cantidad));
+    return conteo.map((c) => ({ ...c, pct: (c.cantidad / max) * 100 }));
   }
 
   private async presentToast(message: string) {

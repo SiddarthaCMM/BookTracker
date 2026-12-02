@@ -1,34 +1,28 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonInput, IonItem, IonIcon, IonSelect, IonSelectOption, ToastController, AlertController } from '@ionic/angular';
+import { IonContent, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonInput, IonItem, IonIcon, ToastController, AlertController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { bookOutline, createOutline, trashOutline, closeCircle, addCircleOutline } from 'ionicons/icons';
+import { bookOutline, createOutline, trashOutline, closeCircle, personOutline } from 'ionicons/icons';
 import { LibrosService, Libro, normalizarLibro } from './libros.service';
 
-const LIBRO_VACIO = (): Libro => ({
-  titulo: '',
-  autor: '',
-  isbn: '',
-  paginas_totales: 0,
-  paginas_leidas: 0,
-  estado: 'Pendiente',
-  calificacion: 0,
-  portada_url: '',
-});
-
+/**
+ * Biblioteca general (ADMIN).
+ * El admin NO lee libros: aquí solo administra el catálogo (editar datos
+ * del libro o eliminarlo). El estado, el progreso y la calificación son
+ * de cada lector y no se tocan desde esta pantalla.
+ */
 @Component({
   selector: 'app-tab2',
   templateUrl: 'tab2.page.html',
   styleUrls: ['tab2.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonInput, IonItem, IonIcon, IonSelect, IonSelectOption],
+  imports: [CommonModule, FormsModule, IonContent, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonInput, IonItem, IonIcon],
 })
 export class Tab2Page {
   libros: Libro[] = [];
   isModalOpen = false;
-  libroEditando: Libro = LIBRO_VACIO();
-  esNuevo = true;
+  libroEditando: Libro | null = null;
   guardando = false;
 
   constructor(
@@ -37,7 +31,7 @@ export class Tab2Page {
     private cdr: ChangeDetectorRef,
     private librosService: LibrosService
   ) {
-    addIcons({ 'book-outline': bookOutline, 'create-outline': createOutline, 'trash-outline': trashOutline, 'close-circle': closeCircle, 'add-circle-outline': addCircleOutline });
+    addIcons({ 'book-outline': bookOutline, 'create-outline': createOutline, 'trash-outline': trashOutline, 'close-circle': closeCircle, 'person-outline': personOutline });
   }
 
   ionViewWillEnter() {
@@ -57,15 +51,14 @@ export class Tab2Page {
     }
   }
 
-  abrirModalCrear() {
-    this.esNuevo = true;
-    this.libroEditando = LIBRO_VACIO();
-    this.isModalOpen = true;
+  /** Nombre de a quién pertenece el ejemplar (para mostrarlo en pantalla y alertas) */
+  duenio(libro: Libro): string {
+    return libro.usuario_nombre || libro.usuario_email || '';
   }
 
   abrirModalEditar(libro: Libro) {
-    this.esNuevo = false;
-    this.libroEditando = normalizarLibro(libro);
+    // Copia: si cancela, la fila de la tabla no cambia
+    this.libroEditando = normalizarLibro({ ...libro });
     this.isModalOpen = true;
   }
 
@@ -74,7 +67,7 @@ export class Tab2Page {
   }
 
   async guardarLibro() {
-    if (this.guardando) {
+    if (this.guardando || !this.libroEditando) {
       return;
     }
     const l = this.libroEditando;
@@ -86,29 +79,21 @@ export class Tab2Page {
       return;
     }
 
-    // ion-input type="number" puede devolver texto: lo normalizamos y validamos
+    // ion-input type="number" puede devolver texto: lo normalizamos
     l.paginas_totales = Math.max(0, Math.floor(Number(l.paginas_totales) || 0));
-    l.paginas_leidas = Math.max(0, Math.floor(Number(l.paginas_leidas) || 0));
-    l.calificacion = Number(l.calificacion) || 0;
 
-    if (l.paginas_totales > 0 && l.paginas_leidas > l.paginas_totales) {
-      this.presentToast('Las páginas leídas no pueden superar las páginas totales');
+    // No se puede dejar el libro con menos páginas de las que el lector ya avanzó
+    const leidas = Number(l.paginas_leidas) || 0;
+    if (l.paginas_totales > 0 && leidas > l.paginas_totales) {
+      this.presentToast(`El lector ya leyó ${leidas} páginas: el total no puede ser menor`);
       return;
-    }
-    // Si lo marca como leído, el progreso queda completo
-    if (l.estado === 'Leído' && l.paginas_totales > 0) {
-      l.paginas_leidas = l.paginas_totales;
     }
 
     this.guardando = true;
     try {
-      if (this.esNuevo) {
-        await this.librosService.crearLibro(l);
-        this.presentToast('Libro añadido a tu estantería');
-      } else {
-        await this.librosService.actualizarLibro(l.id || '', l);
-        this.presentToast('Libro actualizado');
-      }
+      // Estado, páginas leídas y calificación viajan sin cambios (son del lector)
+      await this.librosService.actualizarLibro(l.id || '', l);
+      this.presentToast('Libro actualizado');
       this.cerrarModal();
       await this.obtenerLibros();
     } catch (error: any) {
@@ -123,9 +108,12 @@ export class Tab2Page {
       return;
     }
     const id = libro.id;
+    const quien = this.duenio(libro);
     const alert = await this.alertController.create({
       header: 'Confirmar',
-      message: `¿Eliminar "${libro.titulo}" de tu estantería?`,
+      message: quien
+        ? `¿Eliminar "${libro.titulo}" de la biblioteca de ${quien}?`
+        : `¿Eliminar "${libro.titulo}"?`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {

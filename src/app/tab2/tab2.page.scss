@@ -1,8 +1,22 @@
 /* Estilos compartidos (tabla, encabezado, modal): ver bloque "Pantallas de administración" en src/global.scss */
 
+.admin-note {
+  max-width: 960px;
+  margin: -6px auto 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--sg-muted);
+}
+
 .text-muted {
   font-size: 12px;
   color: var(--sg-muted);
+}
+
+.detail-line {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sg-text);
 }
 
 /* Portadas */
@@ -19,48 +33,37 @@
   color: var(--sg-faint);
 }
 
-/* Barra de progreso */
-.progress-bar {
-  width: 100%;
-  min-width: 80px;
-  height: 6px;
-  margin-top: 6px;
-  border-radius: 999px;
-  background: var(--sg-surface-2);
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--sg-reading);
-  transition: width 0.3s ease;
-}
-
-/* Insignias de estado */
-.status-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.status-pending { background: rgba(91, 127, 214, 0.16); color: #4466bb; }
-.status-reading { background: rgba(224, 159, 62, 0.16); color: #b57a1c; }
-.status-read    { background: rgba(58, 157, 110, 0.16); color: #2c8058; }
-
-@media (prefers-color-scheme: dark) {
-  .status-pending { color: #8fa9e8; }
-  .status-reading { color: #f0bd6e; }
-  .status-read    { color: #6cc79a; }
-}
-
-/* Móvil: oculta la columna de portada para dar espacio al progreso */
+/* Móvil: oculta la columna de portada para dar espacio al resto */
 @media screen and (max-width: 520px) {
   th:nth-child(1),
   td:nth-child(1) {
     display: none;
   }
+}
+
+/* Dueño del ejemplar (biblioteca general del admin) */
+.owner-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sg-muted);
+
+  ion-icon {
+    font-size: 13px;
+    color: var(--sg-faint);
+  }
+}
+
+/* Aviso dentro del modal */
+.modal-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--sg-radius-sm);
+  background: var(--sg-primary-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--sg-text);
 }

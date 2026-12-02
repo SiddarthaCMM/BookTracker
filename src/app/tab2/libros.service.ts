@@ -12,6 +12,25 @@ export interface Libro {
   estado: string;
   calificacion?: number;
   portada_url: string;
+  // Solo llegan en la biblioteca general del admin:
+  usuario_id?: number | string;
+  usuario_nombre?: string;
+  usuario_email?: string;
+}
+
+/**
+ * La BD guarda los estados en inglés ('want_to_read' | 'reading' | 'completed')
+ * pero la app trabaja en español. Traduce cualquier estado que llegue.
+ * (Esto arregla el "want_to_read" aunque el backend devuelva el valor crudo.)
+ */
+export function normalizarEstado(estado: any): string {
+  const mapa: Record<string, string> = {
+    want_to_read: 'Pendiente',
+    reading: 'Leyendo',
+    completed: 'Leído',
+  };
+  const e = String(estado ?? '').trim();
+  return mapa[e] ?? (e || 'Pendiente');
 }
 
 /**
@@ -26,6 +45,7 @@ export function normalizarLibro(l: any): Libro {
     paginas_totales: Number(l.paginas_totales) || 0,
     paginas_leidas: Number(l.paginas_leidas) || 0,
     calificacion: Number(l.calificacion) || 0,
+    estado: normalizarEstado(l.estado),
   };
 }
 
@@ -66,6 +86,18 @@ export class LibrosService {
 
   async actualizarLibro(id: string, libro: Libro): Promise<any> {
     const res = await axios.patch(`${this.apiUrl}?id=${encodeURIComponent(id)}`, libro);
+    return res.data;
+  }
+
+  /**
+   * PATCH ligero para la card de biblioteca: cambia estado, páginas,
+   * calificación o total de páginas sin mandar el libro completo.
+   */
+  async actualizarProgreso(
+    id: string,
+    cambios: { estado?: string; paginas_leidas?: number; paginas_totales?: number; calificacion?: number }
+  ): Promise<any> {
+    const res = await axios.patch(`${this.apiUrl}?id=${encodeURIComponent(id)}`, cambios);
     return res.data;
   }
 

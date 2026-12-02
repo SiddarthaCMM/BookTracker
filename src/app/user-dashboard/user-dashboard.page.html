@@ -1,0 +1,114 @@
+<ion-content>
+  <div class="page">
+
+    <h1 class="page-title">Mi dashboard</h1>
+    <p class="page-subtitle">Un resumen de tu actividad de lectura.</p>
+
+    <p class="cache-note" *ngIf="desdeCache">Sin conexión: mostrando datos guardados en tu dispositivo.</p>
+
+    <!-- Sin libros todavía -->
+    <div class="empty-state" *ngIf="!cargando && total === 0">
+      <p class="empty-title">Aún no hay nada que mostrar.</p>
+      <p>Ve a la pestaña "Inicio" para buscar y agregar tus primeros libros.</p>
+    </div>
+
+    <ng-container *ngIf="total > 0">
+
+      <!-- Indicadores -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-value is-reading">{{ numLeyendo }}</div>
+          <div class="metric-label">Leyendo ahora</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value is-read">{{ numLeidos }}</div>
+          <div class="metric-label">Libros leídos</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value is-want">{{ numPendientes }}</div>
+          <div class="metric-label">Por leer</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">{{ paginasLeidas }}</div>
+          <div class="metric-label">Páginas leídas</div>
+        </div>
+      </div>
+
+      <!-- Leyendo ahora -->
+      <h2 class="section-label">Leyendo ahora</h2>
+
+      <div class="reading-card" *ngFor="let l of leyendo">
+        <div class="cover-wrap">
+          <img *ngIf="l.portada_url" [src]="l.portada_url" alt="Portada" class="cover">
+          <div *ngIf="!l.portada_url" class="no-cover">N/A</div>
+        </div>
+        <div class="reading-body">
+          <h3>{{ l.titulo }}</h3>
+          <p class="author">{{ l.autor }}</p>
+
+          <div class="progress-block" *ngIf="l.paginas_totales > 0; else sinPaginas">
+            <div class="progress-track">
+              <div class="progress-fill" [style.width.%]="progreso(l)"></div>
+            </div>
+            <span class="progress-text">{{ l.paginas_leidas || 0 }} / {{ l.paginas_totales }}</span>
+          </div>
+          <ng-template #sinPaginas>
+            <p class="author">Sin número de páginas registrado.</p>
+          </ng-template>
+        </div>
+        <div class="reading-pct" *ngIf="l.paginas_totales > 0">{{ progreso(l) | number:'1.0-0' }}%</div>
+      </div>
+
+      <div class="empty-inline" *ngIf="leyendo.length === 0">
+        No tienes libros en curso. Marca uno como "Leyendo" en tu biblioteca.
+      </div>
+
+      <!-- Tu biblioteca por estado -->
+      <h2 class="section-label">Tu biblioteca</h2>
+      <div class="card">
+        <div class="stack-bar" role="img" aria-label="Libros por estado">
+          <div class="seg seg-reading" [style.width.%]="pctEstado(numLeyendo)"></div>
+          <div class="seg seg-read" [style.width.%]="pctEstado(numLeidos)"></div>
+          <div class="seg seg-want" [style.width.%]="pctEstado(numPendientes)"></div>
+        </div>
+        <ul class="legend">
+          <li><span class="dot seg-reading"></span>Leyendo <strong>{{ numLeyendo }}</strong></li>
+          <li><span class="dot seg-read"></span>Leídos <strong>{{ numLeidos }}</strong></li>
+          <li><span class="dot seg-want"></span>Por leer <strong>{{ numPendientes }}</strong></li>
+        </ul>
+        <p class="total-line">{{ total }} {{ total === 1 ? 'libro' : 'libros' }} en total</p>
+      </div>
+
+      <!-- Calificaciones -->
+      <h2 class="section-label">Tus calificaciones</h2>
+      <div class="card">
+        <div *ngIf="calificados === 0" class="empty-inline">Aún no has calificado ningún libro.</div>
+
+        <ng-container *ngIf="calificados > 0">
+          <div class="avg-row">
+            <span class="avg-value">{{ promedio | number:'1.1-1' }}</span>
+            <span class="avg-text">promedio en {{ calificados }} {{ calificados === 1 ? 'libro' : 'libros' }}</span>
+          </div>
+          <div class="rating-row" *ngFor="let c of calificaciones">
+            <span class="rating-label">{{ c.estrellas }} ★</span>
+            <div class="rating-track"><div class="rating-fill" [style.width.%]="c.pct"></div></div>
+            <span class="rating-count">{{ c.cantidad }}</span>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Siguientes lecturas -->
+      <ng-container *ngIf="porLeer.length > 0">
+        <h2 class="section-label">Para leer después</h2>
+        <div class="card">
+          <div class="next-row" *ngFor="let l of porLeer | slice:0:3">
+            <div class="next-title">{{ l.titulo }}</div>
+            <div class="next-author">{{ l.autor }}</div>
+          </div>
+        </div>
+      </ng-container>
+
+    </ng-container>
+
+  </div>
+</ion-content>

@@ -1,43 +1,92 @@
 <ion-content class="ion-padding">
-  
-  <h2 class="dashboard-title">Dashboard General</h2>
 
-  <!-- Indicadores (Cards) -->
+  <h2 class="dashboard-title">Panel de administración</h2>
+  <p class="dashboard-sub">Estadísticas generales de la plataforma: usuarios y catálogo de libros.</p>
+
+  <p class="cache-note" *ngIf="desdeCache">Sin conexión: mostrando datos guardados en el dispositivo.</p>
+
+  <!-- Indicadores de la plataforma -->
   <div class="metrics-grid">
     <div class="metric-card">
-      <div class="metric-value">{{ metrics.total_users }}</div>
-      <div class="metric-label">Usuarios Totales</div>
+      <div class="metric-value is-users">{{ totalUsuarios }}</div>
+      <div class="metric-label">Usuarios registrados</div>
     </div>
     <div class="metric-card">
-      <div class="metric-value">{{ metrics.total_books }}</div>
-      <div class="metric-label">Libros Totales</div>
+      <div class="metric-value is-users">{{ nuevosSemana }}</div>
+      <div class="metric-label">Nuevos (7 días)</div>
     </div>
     <div class="metric-card">
-      <div class="metric-value">{{ metrics.reading_books }}</div>
-      <div class="metric-label">Leyendo Ahora</div>
+      <div class="metric-value is-books">{{ totalLibros }}</div>
+      <div class="metric-label">Libros en la plataforma</div>
     </div>
     <div class="metric-card">
-      <div class="metric-value">{{ metrics.read_books }}</div>
-      <div class="metric-label">Libros Leídos</div>
+      <div class="metric-value is-books">{{ titulosDistintos }}</div>
+      <div class="metric-label">Títulos distintos</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">{{ usuariosConLibros }}</div>
+      <div class="metric-label">Usuarios con libros</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value is-warn">{{ catalogoIncompleto }}</div>
+      <div class="metric-label">Libros con datos incompletos</div>
     </div>
   </div>
 
-  <!-- Contenedores para D3.js (SVG) -->
   <div class="charts-grid">
+
+    <!-- Registros por día -->
     <div class="chart-card">
-      <h3>Libros por Estado</h3>
-      <div #statusChart class="d3-chart-container"></div>
+      <h3>Registros de usuarios (últimos 7 días)</h3>
+      <div class="week-chart">
+        <div class="bar-col" *ngFor="let d of semana">
+          <span class="bar-val">{{ d.cantidad }}</span>
+          <div class="bar-track"><div class="bar-fill" [style.height.%]="d.pct"></div></div>
+          <span class="bar-label">{{ d.etiqueta }}</span>
+        </div>
+      </div>
     </div>
-    
+
+    <!-- Libros más agregados -->
     <div class="chart-card">
-      <h3>Distribución de Calificaciones</h3>
-      <div #ratingChart class="d3-chart-container"></div>
+      <h3>Libros más agregados</h3>
+      <div class="empty-inline" *ngIf="topLibros.length === 0">Todavía no hay libros en la plataforma.</div>
+      <div class="rank-row" *ngFor="let b of topLibros">
+        <div class="rank-info">
+          <div class="rank-title">{{ b.titulo }}</div>
+          <div class="rank-sub">{{ b.detalle }}</div>
+        </div>
+        <div class="rank-bar"><div class="rank-fill" [style.width.%]="b.pct"></div></div>
+        <span class="rank-count">{{ b.cantidad }}</span>
+      </div>
     </div>
-    
+
+    <!-- Usuarios con más libros -->
     <div class="chart-card">
-      <h3>Nuevos Usuarios (Últimos 7 días)</h3>
-      <div #trendChart class="d3-chart-container"></div>
+      <h3>Usuarios con más libros</h3>
+      <div class="empty-inline" *ngIf="topUsuarios.length === 0">Ningún usuario ha agregado libros todavía.</div>
+      <div class="rank-row" *ngFor="let u of topUsuarios">
+        <div class="rank-info">
+          <div class="rank-title">{{ u.titulo }}</div>
+        </div>
+        <div class="rank-bar"><div class="rank-fill is-users" [style.width.%]="u.pct"></div></div>
+        <span class="rank-count">{{ u.cantidad }}</span>
+      </div>
     </div>
+
+    <!-- Calidad del catálogo -->
+    <div class="chart-card">
+      <h3>Calidad del catálogo</h3>
+      <p class="chart-note">Libros a los que les falta información. Puedes corregirlos en la pestaña Libros.</p>
+      <div class="quality-row" *ngFor="let c of calidad">
+        <div class="quality-head">
+          <span>{{ c.etiqueta }}</span>
+          <strong>{{ c.cantidad }} de {{ totalLibros }}</strong>
+        </div>
+        <div class="rank-bar"><div class="rank-fill is-warn" [style.width.%]="c.pct"></div></div>
+      </div>
+    </div>
+
   </div>
 
 </ion-content>

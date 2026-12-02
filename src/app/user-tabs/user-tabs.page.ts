@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { homeOutline, libraryOutline, personOutline, logOutOutline } from 'ionicons/icons';
+import { homeOutline, libraryOutline, personOutline, logOutOutline, statsChartOutline } from 'ionicons/icons';
 import { LoginService } from '../login/login.service';
 
 @Component({
@@ -31,6 +31,10 @@ import { LoginService } from '../login/login.service';
           <ion-icon name="library-outline"></ion-icon>
           <ion-label>Biblioteca</ion-label>
         </ion-tab-button>
+        <ion-tab-button tab="dashboard" href="/user-tabs/dashboard">
+          <ion-icon name="stats-chart-outline"></ion-icon>
+          <ion-label>Dashboard</ion-label>
+        </ion-tab-button>
         <ion-tab-button tab="perfil" href="/user-tabs/perfil">
           <ion-icon name="person-outline"></ion-icon>
           <ion-label>Perfil</ion-label>
@@ -49,11 +53,17 @@ import { LoginService } from '../login/login.service';
     }
   `],
   standalone: true,
-  imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton]
+  imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel, IonHeader, IonToolbar, IonButtons, IonButton]
 })
 export class UserTabsPage {
   constructor(private router: Router, private loginService: LoginService) {
-    addIcons({ 'home-outline': homeOutline, 'library-outline': libraryOutline, 'person-outline': personOutline, 'log-out-outline': logOutOutline });
+    addIcons({
+      'home-outline': homeOutline,
+      'library-outline': libraryOutline,
+      'stats-chart-outline': statsChartOutline,
+      'person-outline': personOutline,
+      'log-out-outline': logOutOutline,
+    });
   }
 
   async cerrarSesion() {

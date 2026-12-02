@@ -1,12 +1,12 @@
 <ion-content class="ion-padding">
-  
+
   <div class="page-header">
-    <h2>Books Database</h2>
-    <ion-button shape="round" (click)="abrirModalCrear()">
-      <ion-icon slot="start" name="add-circle-outline"></ion-icon>
-      Añadir Libro
-    </ion-button>
+    <h2>Biblioteca General</h2>
   </div>
+  <p class="admin-note">
+    Catálogo de libros de todos los usuarios. Aquí puedes corregir los datos de un libro o eliminarlo;
+    el estado de lectura y el progreso son de cada lector.
+  </p>
 
   <div class="table-container">
     <table>
@@ -14,8 +14,7 @@
         <tr>
           <th>Portada</th>
           <th>Título / Autor</th>
-          <th>Progreso</th>
-          <th>Estado</th>
+          <th>Detalles</th>
           <th class="acciones-col">Acciones</th>
         </tr>
       </thead>
@@ -28,51 +27,51 @@
           <td>
             <strong>{{ l.titulo }}</strong><br>
             <span class="text-muted">{{ l.autor }}</span>
-          </td>
-          <td>
-            {{ l.paginas_leidas || 0 }} / {{ l.paginas_totales }} págs
-            <div class="progress-bar">
-              <div class="progress-fill" [style.width.%]="l.paginas_totales > 0 ? ((l.paginas_leidas || 0) / l.paginas_totales) * 100 : 0"></div>
+            <div class="owner-line" *ngIf="duenio(l)">
+              <ion-icon name="person-outline"></ion-icon>
+              {{ duenio(l) }}
             </div>
           </td>
           <td>
-            <span class="status-badge" [ngClass]="{
-              'status-reading': l.estado === 'Leyendo',
-              'status-read': l.estado === 'Leído',
-              'status-pending': l.estado === 'Pendiente'
-            }">{{ l.estado }}</span>
+            <div class="detail-line">{{ l.paginas_totales > 0 ? l.paginas_totales + ' páginas' : 'Sin páginas' }}</div>
+            <div class="text-muted" *ngIf="l.isbn">ISBN {{ l.isbn }}</div>
           </td>
           <td class="acciones-col">
-            <ion-button fill="clear" size="small" (click)="abrirModalEditar(l)">
+            <ion-button fill="clear" size="small" (click)="abrirModalEditar(l)" aria-label="Editar libro">
               <ion-icon slot="icon-only" name="create-outline" color="primary"></ion-icon>
             </ion-button>
-            <ion-button fill="clear" size="small" (click)="eliminarLibro(l)">
+            <ion-button fill="clear" size="small" (click)="eliminarLibro(l)" aria-label="Eliminar libro">
               <ion-icon slot="icon-only" name="trash-outline" color="danger"></ion-icon>
             </ion-button>
           </td>
         </tr>
         <tr *ngIf="libros.length === 0">
-          <td colspan="5" class="empty-state">Tu estantería está vacía. ¡Añade un libro!</td>
+          <td colspan="4" class="empty-state">Ningún usuario ha agregado libros todavía.</td>
         </tr>
       </tbody>
     </table>
   </div>
 
-  <!-- Modal para Crear / Editar Libro -->
+  <!-- Modal para editar los datos del libro -->
   <ion-modal [isOpen]="isModalOpen" (didDismiss)="cerrarModal()">
     <ng-template>
       <ion-header>
         <ion-toolbar color="primary">
-          <ion-title>{{ esNuevo ? 'Añadir Libro' : 'Actualizar Libro' }}</ion-title>
+          <ion-title>Editar Libro</ion-title>
           <ion-buttons slot="end">
-            <ion-button (click)="cerrarModal()">
+            <ion-button (click)="cerrarModal()" aria-label="Cerrar">
               <ion-icon slot="icon-only" name="close-circle"></ion-icon>
             </ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
-      <ion-content class="ion-padding">
-        
+      <ion-content class="ion-padding" *ngIf="libroEditando">
+
+        <p class="modal-note" *ngIf="duenio(libroEditando)">
+          Ejemplar de <strong>{{ duenio(libroEditando) }}</strong>. El progreso, el estado y la calificación
+          son del lector y no se modifican desde aquí.
+        </p>
+
         <ion-item lines="full">
           <ion-input label="Título" labelPlacement="stacked" [(ngModel)]="libroEditando.titulo"></ion-input>
         </ion-item>
@@ -93,32 +92,9 @@
           <ion-input type="number" min="0" label="Páginas Totales" labelPlacement="stacked" [(ngModel)]="libroEditando.paginas_totales"></ion-input>
         </ion-item>
 
-        <ion-item lines="full" *ngIf="!esNuevo">
-          <ion-input type="number" min="0" label="Páginas Leídas" labelPlacement="stacked" [(ngModel)]="libroEditando.paginas_leidas"></ion-input>
-        </ion-item>
-
-        <ion-item lines="full">
-          <ion-select label="Estado" labelPlacement="stacked" [(ngModel)]="libroEditando.estado">
-            <ion-select-option value="Pendiente">Pendiente</ion-select-option>
-            <ion-select-option value="Leyendo">Leyendo</ion-select-option>
-            <ion-select-option value="Leído">Leído</ion-select-option>
-          </ion-select>
-        </ion-item>
-
-        <ion-item lines="full" *ngIf="!esNuevo">
-          <ion-select label="Calificación" labelPlacement="stacked" [(ngModel)]="libroEditando.calificacion">
-            <ion-select-option [value]="0">Sin calificar</ion-select-option>
-            <ion-select-option [value]="1">⭐</ion-select-option>
-            <ion-select-option [value]="2">⭐⭐</ion-select-option>
-            <ion-select-option [value]="3">⭐⭐⭐</ion-select-option>
-            <ion-select-option [value]="4">⭐⭐⭐⭐</ion-select-option>
-            <ion-select-option [value]="5">⭐⭐⭐⭐⭐</ion-select-option>
-          </ion-select>
-        </ion-item>
-
         <div class="modal-actions">
           <ion-button expand="block" [disabled]="guardando" (click)="guardarLibro()">
-            {{ esNuevo ? 'Añadir a Estantería' : 'Guardar Cambios' }}
+            Guardar Cambios
           </ion-button>
         </div>
 

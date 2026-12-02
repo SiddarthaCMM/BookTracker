@@ -1,15 +1,33 @@
 .dashboard-title {
   max-width: 960px;
-  margin: 4px auto 18px;
+  margin: 4px auto 6px;
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--sg-text);
 }
 
+.dashboard-sub {
+  max-width: 960px;
+  margin: 0 auto 18px;
+  font-size: 14px;
+  color: var(--sg-muted);
+}
+
+.cache-note {
+  max-width: 960px;
+  margin: 0 auto 14px;
+  padding: 8px 12px;
+  border-radius: var(--sg-radius-sm);
+  background: rgba(224, 159, 62, 0.14);
+  font-size: 13px;
+  color: var(--sg-text);
+}
+
+/* ── Indicadores ── */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
   max-width: 960px;
   margin: 0 auto 24px;
@@ -21,7 +39,6 @@
   border: 1px solid var(--sg-border);
   border-radius: var(--sg-radius);
   box-shadow: var(--sg-shadow);
-  text-align: left;
 }
 
 .metric-value {
@@ -30,6 +47,10 @@
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--sg-text);
+
+  &.is-users { color: var(--sg-primary); }
+  &.is-books { color: var(--sg-want); }
+  &.is-warn  { color: var(--sg-reading); }
 }
 
 .metric-label {
@@ -39,12 +60,7 @@
   color: var(--sg-muted);
 }
 
-/* Cada tarjeta lleva un acento de color distinto */
-.metric-card:nth-child(1) .metric-value { color: var(--sg-primary); }
-.metric-card:nth-child(2) .metric-value { color: var(--sg-want); }
-.metric-card:nth-child(3) .metric-value { color: var(--sg-reading); }
-.metric-card:nth-child(4) .metric-value { color: var(--sg-read); }
-
+/* ── Tarjetas de secciones ── */
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -70,18 +86,134 @@
   }
 }
 
-/* Importante para D3: centrar los SVG en el contenedor */
-.d3-chart-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  color: var(--sg-muted); /* los ejes de D3 usan currentColor */
+.chart-note {
+  margin: -6px 0 14px;
+  font-size: 13px;
+  color: var(--sg-muted);
 }
 
-/* Modo oscuro: los textos de D3 traen color fijo, hay que forzarlo */
-@media (prefers-color-scheme: dark) {
-  .d3-chart-container ::ng-deep svg text {
-    fill: var(--sg-muted) !important;
+/* ── Registros por día (barras verticales) ── */
+.week-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 180px;
+}
+
+.bar-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.bar-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sg-text);
+}
+
+.bar-track {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  width: 100%;
+  border-radius: 8px;
+  background: var(--sg-surface-2);
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 8px;
+  background: var(--sg-primary);
+  transition: height 0.3s ease;
+}
+
+.bar-label {
+  font-size: 11px;
+  color: var(--sg-muted);
+  white-space: nowrap;
+}
+
+/* ── Rankings ── */
+.rank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--sg-border);
+
+  &:last-of-type { border-bottom: 0; }
+}
+
+.rank-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sg-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rank-sub {
+  font-size: 12px;
+  color: var(--sg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rank-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--sg-surface-2);
+  overflow: hidden;
+}
+
+.rank-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sg-want);
+  transition: width 0.3s ease;
+
+  &.is-users { background: var(--sg-primary); }
+  &.is-warn  { background: var(--sg-reading); }
+}
+
+.rank-count {
+  min-width: 18px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sg-text);
+}
+
+/* ── Calidad del catálogo ── */
+.quality-row {
+  margin-bottom: 14px;
+
+  &:last-child { margin-bottom: 0; }
+}
+
+.quality-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--sg-muted);
+
+  strong {
+    color: var(--sg-text);
   }
+}
+
+.empty-inline {
+  padding: 14px 0;
+  font-size: 14px;
+  color: var(--sg-muted);
 }

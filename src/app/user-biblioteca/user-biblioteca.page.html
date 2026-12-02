@@ -52,18 +52,66 @@
           <h3>{{ l.titulo }}</h3>
           <p class="author">{{ l.autor }}</p>
 
-          <span class="sg-chip"
-            [class.is-reading]="l.estado === 'Leyendo'"
-            [class.is-read]="l.estado === 'Leído'"
-            [class.is-want]="l.estado === 'Pendiente'">{{ l.estado === 'Pendiente' ? 'Por leer' : l.estado }}</span>
+          <!-- Calificación con estrellas -->
+          <div class="rating-row" role="group" aria-label="Calificación">
+            <button type="button" class="star"
+              *ngFor="let n of estrellas"
+              [class.on]="n <= (l.calificacion || 0)"
+              [disabled]="l.actualizando"
+              [attr.aria-label]="n + (n === 1 ? ' estrella' : ' estrellas')"
+              (click)="calificar(l, n)">★</button>
+          </div>
 
+          <!-- Barra de progreso: páginas leídas vs. páginas totales -->
           <div class="progress-block" *ngIf="l.paginas_totales > 0">
             <div class="progress-track">
               <div class="progress-fill"
-                [class.done]="l.estado === 'Leído'"
-                [style.width.%]="((l.paginas_leidas || 0) / l.paginas_totales) * 100"></div>
+                [class.done]="l.estado === 'Leído' || progreso(l) >= 100"
+                [style.width.%]="progreso(l)"></div>
             </div>
             <span class="progress-text">{{ l.paginas_leidas || 0 }} / {{ l.paginas_totales }}</span>
+          </div>
+
+          <!-- Cambiar de estantería -->
+          <div class="state-row">
+            <button type="button" class="state-btn is-pending"
+              [class.active]="l.estado === 'Pendiente'"
+              [disabled]="l.actualizando"
+              (click)="cambiarEstado(l, 'Pendiente')">Por leer</button>
+            <button type="button" class="state-btn is-reading"
+              [class.active]="l.estado === 'Leyendo'"
+              [disabled]="l.actualizando"
+              (click)="cambiarEstado(l, 'Leyendo')">Leyendo</button>
+            <button type="button" class="state-btn is-read"
+              [class.active]="l.estado === 'Leído'"
+              [disabled]="l.actualizando"
+              (click)="cambiarEstado(l, 'Leído')">Leído</button>
+          </div>
+
+          <!-- Páginas leídas -->
+          <div class="pages-row" *ngIf="l.paginas_totales > 0">
+            <span class="pages-label">Pág.</span>
+            <input class="pages-input" type="number" min="0" [max]="l.paginas_totales"
+              [(ngModel)]="l.paginas_leidas"
+              (keyup.enter)="guardarPaginas(l)"
+              [disabled]="l.actualizando"
+              aria-label="Páginas leídas">
+            <button type="button" class="btn-save"
+              [disabled]="l.actualizando"
+              (click)="guardarPaginas(l)">Guardar</button>
+          </div>
+
+          <!-- Si no se conoce el total de páginas, se captura para poder mostrar la barra -->
+          <div class="pages-row total-row" *ngIf="!(l.paginas_totales > 0) && l.estado === 'Leyendo'">
+            <span class="pages-label">Total de páginas</span>
+            <input class="pages-input" type="number" min="1"
+              [(ngModel)]="l.totalInput"
+              (keyup.enter)="guardarTotal(l)"
+              [disabled]="l.actualizando"
+              aria-label="Total de páginas del libro">
+            <button type="button" class="btn-save"
+              [disabled]="l.actualizando"
+              (click)="guardarTotal(l)">Guardar</button>
           </div>
         </div>
 

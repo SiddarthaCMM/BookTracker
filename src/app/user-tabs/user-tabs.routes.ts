@@ -15,6 +15,10 @@ export const routes: Routes = [
         loadComponent: () => import('../user-biblioteca/user-biblioteca.page').then((m) => m.UserBibliotecaPage),
       },
       {
+        path: 'dashboard',
+        loadComponent: () => import('../user-dashboard/user-dashboard.page').then((m) => m.UserDashboardPage),
+      },
+      {
         path: 'perfil',
         loadComponent: () => import('../user-perfil/user-perfil.page').then((m) => m.UserPerfilPage),
       },
